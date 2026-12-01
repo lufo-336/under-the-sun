@@ -75,6 +75,7 @@
 ]
 ```
 > `kwh_previsti` viene da `previsione_consumo` ed è `null` dove il batch non ha ancora calcolato la previsione.
+> `da` e `a` sono obbligatori (`AAAA-MM-GG`, mezzanotte UTC, `a` esclusa). `granularita` è `ora`, `giorno` o `mese` (default `giorno`); intervallo massimo 31 giorni con `ora`, 731 con `giorno` e `mese`, altrimenti 400. `ts` è l'inizio dell'ora, del giorno o del mese in UTC; con `mese` e un `da` a metà mese il primo mese è parziale. Contano solo le ore da `data_adesione` in poi, come nel riepilogo. Un periodo compare se ha consumi o previsioni: `kwh` è `null` dove c'è solo la previsione (ore future). Valori arrotondati a 2 decimali.
 
 ```jsonc
 // POST /api/me/simulazione
