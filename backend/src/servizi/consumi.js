@@ -1,5 +1,5 @@
 // Serie dei consumi di un socio per /api/me/consumi?da=&a=&granularita=
-// Per ora contiene solo la lettura dei parametri; la query arriva nel passo successivo.
+// leggiParametriConsumi controlla la richiesta, consumiSocio esegue la query.
 
 import { datiNonValidi } from '../errori.js';
 
@@ -45,4 +45,44 @@ export function leggiParametriConsumi(query) {
   }
 
   return { da, a, granularita };
+}
+
+// Unità di date_trunc per ogni granularità (date_trunc vuole il nome inglese).
+const UNITA = { ora: 'hour', giorno: 'day', mese: 'month' };
+
+// - Ore, giorni e mesi sono in UTC (date_trunc con fuso 'UTC'), come tutto il contratto.
+// - Contano solo le ore da socio.data_adesione in poi, come nel riepilogo: prima il socio
+//   non era nella comunità. Vale sia per i consumi reali sia per le previsioni.
+// - Un periodo compare se ha consumi o previsioni: kwh è null dove c'è solo la previsione
+//   (es. ore future), kwh_previsti è null dove il batch non ha ancora previsto.
+const SQL_SERIE = `
+  WITH periodo AS (
+    SELECT greatest($2::timestamptz, s.data_adesione::timestamp AT TIME ZONE 'UTC') AS inizio
+    FROM socio s
+    WHERE s.id = $1
+  ),
+  reali AS (
+    SELECT date_trunc($4, co.ts, 'UTC') AS ts, sum(co.kwh) AS kwh
+    FROM consumo_orario co, periodo p
+    WHERE co.socio_id = $1 AND co.ts >= p.inizio AND co.ts < $3
+    GROUP BY 1
+  ),
+  previsti AS (
+    SELECT date_trunc($4, pc.ts, 'UTC') AS ts, sum(pc.kwh_previsti) AS kwh_previsti
+    FROM previsione_consumo pc, periodo p
+    WHERE pc.socio_id = $1 AND pc.ts >= p.inizio AND pc.ts < $3
+    GROUP BY 1
+  )
+  SELECT to_char(coalesce(r.ts, pr.ts) AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS"Z"') AS ts,
+         r.kwh, pr.kwh_previsti
+  FROM reali r
+  FULL JOIN previsti pr ON pr.ts = r.ts
+  ORDER BY 1`;
+
+const arrotonda = (valore) => (valore == null ? null : Math.round(valore * 100) / 100);
+
+// Serie dei consumi del socio tra da (inclusa) e a (esclusa): [{ ts, kwh, kwh_previsti }].
+export async function consumiSocio(db, socioId, { da, a, granularita }) {
+  const { rows } = await db.query(SQL_SERIE, [socioId, da, a, UNITA[granularita]]);
+  return rows.map((r) => ({ ts: r.ts, kwh: arrotonda(r.kwh), kwh_previsti: arrotonda(r.kwh_previsti) }));
 }
