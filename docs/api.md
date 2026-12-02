@@ -104,7 +104,20 @@
   "categoria": "informazioni", "urgenza": "bassa", "stato": "aperta", "impianto_id": null
 }
 ```
-> Se l'LLM non risponde: 201 comunque, con `categoria` e `urgenza` a `null` (riclassificazione successiva).
+> - `testo` è obbligatorio: dopo aver tolto gli spazi ai bordi (`trim`) deve avere da 1 a 2000 caratteri, altrimenti 400.
+> - `impianto_id` è facoltativo: se presente deve essere un intero positivo che corrisponde a un impianto esistente. Stringa, decimale, 0, negativo o impianto inesistente → 400 (mai 500). Se il socio non lo indica, il valore proposto dall'LLM (se c'è) finisce in `impianto_id`; se lo indica, resta il suo.
+> - Se l'LLM non risponde, è lento (oltre 5 s) o risponde in modo non valido: 201 comunque, con `categoria` e `urgenza` a `null` (riclassificazione successiva con `npm run classifica`).
+> - Le risposte al socio non contengono mai le colonne `*_llm` (`categoria_llm`, `urgenza_llm`, `impianto_id_llm`).
+>
+> ```jsonc
+> // GET /api/me/segnalazioni → 200 (solo le mie, dalla più recente)
+> [
+>   { "id": 318, "ts": "2026-11-06T15:02:11Z", "canale": "portale",
+>     "testo": "Da ieri l'app non mostra più i consumi di marzo",
+>     "categoria": "informazioni", "urgenza": "bassa", "stato": "aperta", "impianto_id": null }
+> ]
+> ```
+> `GET` è ordinato dalla più recente alla meno recente. **`categoria` e `urgenza` a `null` = in attesa di classificazione** (non è un errore: l'interfaccia mostra «In attesa di classificazione»). Vedi [llm.md](llm.md).
 
 ### Impianti e anomalie (operatore, admin)
 
