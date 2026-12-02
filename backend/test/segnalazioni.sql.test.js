@@ -1,0 +1,116 @@
+// Query delle segnalazioni su PostgreSQL vero (PGlite, vedi db-vero.js): contesto per
+// l'LLM, INSERT ed elenco del POST/GET, UPDATE del comando di recupero con i trigger
+// dello schema (colonne *_llm immutabili, storico che ignora la prima classificazione).
+
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { creaDbVero } from './db-vero.js';
+import { creaLlm } from '../src/servizi/llm/client.js';
+import { creaSegnalazione, elencoSegnalazioni, leggiContesto } from '../src/servizi/segnalazioni.js';
+import { classificaArretrate } from '../src/servizi/recupero.js';
+
+const llm = creaLlm({ provider: 'finto' });
+const configLlm = { timeoutMs: 5000, batchTimeoutMs: 20000, batchPausaMs: 0 };
+
+let db;
+const logOriginale = console.log;
+
+before(async () => {
+  console.log = () => {}; // creaSegnalazione registra esito e durata: qui non serve
+  db = await creaDbVero();
+  await db.exec(`
+    INSERT INTO socio (id, nome, tipo, comune, data_adesione) VALUES
+      (1, 'Socio uno', 'famiglia', 'Pinerolo', '2024-01-01'),
+      (2, 'Socio due', 'famiglia', 'Buriasco', '2024-01-01');
+    INSERT INTO impianto (id, nome, comune, lat, lon, kwp, inclinazione_gradi, azimut_gradi, data_attivazione) VALUES
+      (3, 'Tetto scuola Pinerolo', 'Pinerolo', 44.88, 7.33, 20, 30, 0, '2024-01-01'),
+      (2, 'Capannone artigiano Buriasco', 'Buriasco', 44.87, 7.41, 50, 10, 0, '2024-01-01');
+  `);
+});
+
+after(async () => {
+  console.log = logOriginale;
+  await db.close();
+});
+
+test('leggiContesto: impianti per id, 6 categorie, urgenze dalla più urgente, comune del socio', async () => {
+  const c = await leggiContesto(db, 1);
+  assert.deepEqual(c.impianti, [
+    { id: 2, nome: 'Capannone artigiano Buriasco', comune: 'Buriasco' },
+    { id: 3, nome: 'Tetto scuola Pinerolo', comune: 'Pinerolo' },
+  ]);
+  assert.equal(c.categorie.length, 6);
+  assert.deepEqual(c.urgenze.map((u) => u.codice), ['alta', 'media', 'bassa']);
+  assert.equal(c.comuneSocio, 'Pinerolo');
+});
+
+test('leggiContesto: socio null o inesistente → comune null, liste comunque piene', async () => {
+  for (const id of [null, 999]) {
+    const c = await leggiContesto(db, id);
+    assert.equal(c.comuneSocio, null);
+    assert.equal(c.impianti.length, 2);
+  }
+});
+
+test('creaSegnalazione + elenco: un solo INSERT classificato, nessuna riga di storico, GET dalla più recente', async () => {
+  const prima = await creaSegnalazione(db, llm, configLlm, { socioId: 1, testo: 'domanda sulle assemblee' });
+  const seconda = await creaSegnalazione(db, llm, configLlm, {
+    socioId: 1,
+    testo: "l'inverter di Tetto scuola Pinerolo è spento",
+  });
+  assert.equal(seconda.categoria, 'guasto_impianto');
+  assert.equal(seconda.urgenza, 'alta');
+  assert.equal(seconda.impianto_id, 3);
+  assert.match(seconda.ts, /Z$/);
+
+  const { rows } = await db.query(
+    'SELECT categoria_llm, impianto_id_llm FROM segnalazione WHERE id = $1',
+    [seconda.id],
+  );
+  assert.deepEqual(rows[0], { categoria_llm: 'guasto_impianto', impianto_id_llm: 3 });
+  const storico = await db.query('SELECT count(*)::int AS n FROM storico_segnalazione');
+  assert.equal(storico.rows[0].n, 0);
+
+  const elenco = await elencoSegnalazioni(db, 1);
+  assert.deepEqual(elenco.map((s) => s.id), [seconda.id, prima.id]);
+  assert.equal(JSON.stringify(elenco).includes('_llm'), false);
+  assert.deepEqual(await elencoSegnalazioni(db, 2), []);
+});
+
+test('recupero: classifica le righe senza *_llm, non tocca quelle già classificate né lo storico', async () => {
+  // Una segnalazione arrivata senza classificazione (LLM giù) e una corretta dall'operatore.
+  const { rows } = await db.query(`
+    INSERT INTO segnalazione (socio_id, canale, testo, categoria, stato) VALUES
+      (2, 'email', 'la bolletta di marzo è sbagliata', NULL, 'aperta'),
+      (2, 'email', 'vorrei uscire dalla comunità', 'reclamo', 'aperta')
+    RETURNING id`);
+  const [libera, corretta] = rows.map((r) => r.id);
+  const giaClassificate = await db.query(
+    'SELECT count(*)::int AS n FROM segnalazione WHERE categoria_llm IS NOT NULL',
+  );
+
+  // PGlite è una sola connessione: connect() restituisce lo stesso db (il lock funziona uguale).
+  const dbConConnect = { ...db, connect: async () => ({ query: db.query, release: () => {} }) };
+  const esito = await classificaArretrate({ db: dbConConnect, llm, configLlm, log: () => {}, attendi: async () => {} });
+  assert.deepEqual(
+    { classificate: esito.classificate, errori: esito.errori, bloccato: esito.bloccato },
+    { classificate: 2, errori: 0, bloccato: false },
+  );
+
+  const dopo = await db.query(
+    'SELECT id, categoria_llm, categoria, urgenza FROM segnalazione WHERE id = ANY($1) ORDER BY id',
+    [[libera, corretta]],
+  );
+  assert.deepEqual(dopo.rows, [
+    { id: libera, categoria_llm: 'bolletta_pagamenti', categoria: 'bolletta_pagamenti', urgenza: 'media' },
+    // la categoria dell'operatore resta; l'urgenza, vuota, la riempie l'LLM
+    { id: corretta, categoria_llm: 'adesione_recesso', categoria: 'reclamo', urgenza: 'bassa' },
+  ]);
+  const storico = await db.query('SELECT count(*)::int AS n FROM storico_segnalazione');
+  assert.equal(storico.rows[0].n, 0);
+
+  // Le righe del POST erano già classificate: il recupero non le ha riprese.
+  assert.equal(giaClassificate.rows[0].n, 2);
+  const secondo = await classificaArretrate({ db: dbConConnect, llm, configLlm, log: () => {}, attendi: async () => {} });
+  assert.equal(secondo.classificate, 0);
+});
