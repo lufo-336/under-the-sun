@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { autentica, richiediRuolo } from '../auth.js';
 import { datiNonValidi } from '../errori.js';
+import { consumiSocio, leggiParametriConsumi } from '../servizi/consumi.js';
 import { riepilogoSocio } from '../servizi/riepilogo.js';
 
 // Area socio: /api/me/... Tutti gli endpoint usano il socio_id del token,
@@ -13,6 +14,12 @@ export function rotteMe({ db, config }) {
   router.get('/riepilogo', async (req, res) => {
     const anno = leggiAnno(req.query.anno);
     res.json(await riepilogoSocio(db, req.utente.socio_id, anno));
+  });
+
+  // GET /api/me/consumi?da=2026-03-01&a=2026-03-02&granularita=ora (a esclusa)
+  router.get('/consumi', async (req, res) => {
+    const parametri = leggiParametriConsumi(req.query);
+    res.json(await consumiSocio(db, req.utente.socio_id, parametri));
   });
 
   return router;

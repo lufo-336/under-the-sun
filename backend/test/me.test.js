@@ -87,3 +87,45 @@ test("riepilogo: senza anno usa l'anno in corso, anno non valido → 400", async
     assert.equal(res.body.errore.codice, 'DATI_NON_VALIDI');
   }
 });
+
+// /api/me/consumi: la query vera è provata in consumi.sql.test.js, qui permessi e parametri.
+function dbConsumi() {
+  const db = {
+    ultimiParametri: null,
+    async query(sql, params = []) {
+      if (sql.includes('FROM previsione_consumo')) {
+        db.ultimiParametri = params;
+        return { rows: [{ ts: '2026-03-01T00:00:00Z', kwh: 0.2149, kwh_previsti: null }] };
+      }
+      throw new Error(`query inattesa: ${sql}`);
+    },
+  };
+  return db;
+}
+
+test('consumi: 401 senza token, 403 a chi non è socio', async () => {
+  const app = creaApp({ db: dbConsumi(), config });
+  const url = '/api/me/consumi?da=2026-03-01&a=2026-03-02';
+  assert.equal((await request(app).get(url)).status, 401);
+  assert.equal((await request(app).get(url).set('Authorization', OPERATORE)).status, 403);
+});
+
+test('consumi: usa il socio del token e restituisce la serie arrotondata', async () => {
+  const db = dbConsumi();
+  const app = creaApp({ db, config });
+  const res = await request(app)
+    .get('/api/me/consumi?da=2026-03-01&a=2026-03-02&granularita=ora&socio_id=99')
+    .set('Authorization', SOCIO);
+  assert.equal(res.status, 200);
+  assert.deepEqual(res.body, [{ ts: '2026-03-01T00:00:00Z', kwh: 0.21, kwh_previsti: null }]);
+  assert.deepEqual(db.ultimiParametri, [1, new Date('2026-03-01T00:00:00Z'), new Date('2026-03-02T00:00:00Z'), 'hour']);
+});
+
+test('consumi: parametri non validi → 400 DATI_NON_VALIDI', async () => {
+  const app = creaApp({ db: dbConsumi(), config });
+  for (const query of ['', 'da=2026-03-01', 'da=2026-03-02&a=2026-03-01', 'da=2026-03-01&a=2026-03-02&granularita=anno']) {
+    const res = await request(app).get(`/api/me/consumi?${query}`).set('Authorization', SOCIO);
+    assert.equal(res.status, 400, query);
+    assert.equal(res.body.errore.codice, 'DATI_NON_VALIDI');
+  }
+});
