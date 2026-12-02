@@ -3,17 +3,22 @@
 // /api/soci/:id/riepilogo (l'admin): stessa forma di risposta per entrambi.
 //
 // - kwh_consumati: somma di consumo_orario nel mese (mesi in UTC, come tutto il contratto).
+//   Contano solo le ore da socio.data_adesione in poi: il dataset ha consumi anche prima
+//   (servono ai modelli di previsione), ma il socio non era ancora nella comunità.
+//   Il mese di adesione è quindi parziale.
 // - kwh_condivisi, incentivo_eur, co2_evitata_kg: da ripartizione_mensile, scritta dal batch.
 //   Se il batch non ha ancora calcolato un mese valgono null (non 0: "non calcolato" ≠ "zero").
 // - Un mese compare se ha consumi o ripartizione.
 
 const SQL_MESI = `
   WITH consumi AS (
-    SELECT date_trunc('month', ts AT TIME ZONE 'UTC')::date AS mese, sum(kwh) AS kwh_consumati
-    FROM consumo_orario
-    WHERE socio_id = $1
-      AND ts >= make_timestamptz($2::int, 1, 1, 0, 0, 0, 'UTC')
-      AND ts <  make_timestamptz($2::int + 1, 1, 1, 0, 0, 0, 'UTC')
+    SELECT date_trunc('month', co.ts AT TIME ZONE 'UTC')::date AS mese, sum(co.kwh) AS kwh_consumati
+    FROM consumo_orario co
+    JOIN socio s ON s.id = co.socio_id
+    WHERE co.socio_id = $1
+      AND co.ts >= s.data_adesione::timestamp AT TIME ZONE 'UTC'
+      AND co.ts >= make_timestamptz($2::int, 1, 1, 0, 0, 0, 'UTC')
+      AND co.ts <  make_timestamptz($2::int + 1, 1, 1, 0, 0, 0, 'UTC')
     GROUP BY 1
   ),
   ripartizione AS (
