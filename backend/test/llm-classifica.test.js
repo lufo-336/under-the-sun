@@ -72,6 +72,7 @@ test('maschera: email, telefono, IBAN, codice fiscale e POD diventano segnaposto
   assert.equal(mascheraDatiPersonali('scrivete a mario.rossi@example.com'), 'scrivete a [EMAIL]');
   assert.equal(mascheraDatiPersonali('chiamami al +39 333 1234567 grazie'), 'chiamami al [TELEFONO] grazie');
   assert.equal(mascheraDatiPersonali('fisso 011-1234567'), 'fisso [TELEFONO]');
+  assert.equal(mascheraDatiPersonali('chiamatemi allo 011/0371500'), 'chiamatemi allo [TELEFONO]');
   assert.equal(
     mascheraDatiPersonali('bonifico su IT60X0542811101000000123456'),
     'bonifico su [IBAN]',
@@ -89,6 +90,11 @@ test('maschera: IBAN in minuscolo o misto viene mascherato', () => {
     mascheraDatiPersonali('bonifico su It60X0542811101000000123456 ok'),
     'bonifico su [IBAN] ok',
   );
+});
+
+test('maschera: date con la barra e frazioni non sono telefoni', () => {
+  assert.equal(mascheraDatiPersonali('dal 03/12/2026 non va'), 'dal 03/12/2026 non va');
+  assert.equal(mascheraDatiPersonali('produce 3/4 del solito'), 'produce 3/4 del solito');
 });
 
 test('maschera: testo senza dati personali resta invariato', () => {

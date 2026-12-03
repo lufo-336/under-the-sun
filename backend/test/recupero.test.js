@@ -221,6 +221,34 @@ test('LlmLimite senza attesaMs → attende 30000', async () => {
   assert.equal(esito.classificate, 1);
 });
 
+test('LlmLimite con attesa oltre 120 s → non aspetta, riga non classificata, si passa alla successiva', async () => {
+  const db = creaDbFinto({ righeDaClassificare: righe(2) });
+  const llm = llmDaCopione([new LlmLimite(3600000), VALIDA]);
+  const amb = ambiente();
+
+  const esito = await classificaArretrate({ db, llm, configLlm, opzioni: {}, ...amb });
+
+  // Solo la pausa normale tra le due righe: nessuna attesa di un'ora.
+  assert.deepEqual(amb.pause, [1200]);
+  assert.equal(llm.chiamate.length, 2);
+  assert.equal(esito.errori, 1);
+  assert.equal(esito.classificate, 1);
+  assert.ok(amb.messaggi.some((m) => /3600 s, oltre il massimo di 120 s/.test(m)));
+  assert.equal(db.aggiornamenti().length, 1);
+  assert.equal(db.aggiornamenti()[0].parametri[0], 2);
+});
+
+test('LlmLimite con attesa di 120 s esatti → aspetta e riprova', async () => {
+  const db = creaDbFinto({ righeDaClassificare: righe(1) });
+  const llm = llmDaCopione([new LlmLimite(120000), VALIDA]);
+  const amb = ambiente();
+
+  const esito = await classificaArretrate({ db, llm, configLlm, opzioni: {}, ...amb });
+
+  assert.deepEqual(amb.pause, [120000]);
+  assert.equal(esito.classificate, 1);
+});
+
 test('LlmLimite 3 volte sulla stessa riga → errore e si passa alla successiva', async () => {
   const db = creaDbFinto({ righeDaClassificare: righe(2) });
   // Riga 1: tre limiti (1 tentativo + 2 nuovi). Riga 2: risposta valida.

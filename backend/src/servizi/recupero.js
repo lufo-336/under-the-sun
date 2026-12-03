@@ -20,9 +20,11 @@ const SQL_AGGIORNA = `
       impianto_id = COALESCE(impianto_id, $4)
   WHERE id = $1 AND categoria_llm IS NULL AND urgenza_llm IS NULL AND impianto_id_llm IS NULL`;
 
-// Attesa se l'LLM non indica Retry-After; nuovi tentativi per riga a quota esaurita;
-// errori di fila dopo i quali ci si ferma.
+// Attesa se l'LLM non indica Retry-After; attesa massima accettata (oltre, la riga
+// resta non classificata invece di bloccare il recupero); nuovi tentativi per riga a
+// quota esaurita; errori di fila dopo i quali ci si ferma.
 const ATTESA_LIMITE_PREDEFINITA_MS = 30000;
+const ATTESA_LIMITE_MAX_MS = 120000;
 const NUOVI_TENTATIVI_MAX = 2;
 const ERRORI_DI_FILA_MAX = 5;
 
@@ -48,9 +50,10 @@ function costruisciSelezione({ limite, id }) {
 }
 
 // Classifica una riga. Su LlmLimite aspetta e riprova la stessa riga (al massimo
-// NUOVI_TENTATIVI_MAX volte: a quota esaurita niente cicli infiniti).
+// NUOVI_TENTATIVI_MAX volte: a quota esaurita niente cicli infiniti). Se l'attesa
+// chiesta supera ATTESA_LIMITE_MAX_MS non aspetta: la riga resta non classificata.
 // Non lancia mai: qualunque problema dell'LLM diventa classificazione null.
-async function classificaRiga(llm, configLlm, contesto, testo, attendi) {
+async function classificaRiga(llm, configLlm, contesto, testo, attendi, log) {
   let tentativi = 0;
   for (;;) {
     try {
@@ -66,8 +69,13 @@ async function classificaRiga(llm, configLlm, contesto, testo, attendi) {
       return esito?.classificazione ?? null;
     } catch (err) {
       if (!(err instanceof LlmLimite) || tentativi >= NUOVI_TENTATIVI_MAX) return null;
+      const attesaMs = err.attesaMs ?? ATTESA_LIMITE_PREDEFINITA_MS;
+      if (attesaMs > ATTESA_LIMITE_MAX_MS) {
+        log(`Limite LLM: attesa richiesta di ${Math.round(attesaMs / 1000)} s, oltre il massimo di ${ATTESA_LIMITE_MAX_MS / 1000} s`);
+        return null;
+      }
       tentativi += 1;
-      await attendi(err.attesaMs ?? ATTESA_LIMITE_PREDEFINITA_MS);
+      await attendi(attesaMs);
     }
   }
 }
@@ -109,7 +117,7 @@ export async function classificaArretrate({
       if (i > 0) await attendi(configLlm.batchPausaMs);
 
       const contesto = await leggiContesto(db, riga.socio_id);
-      const classificazione = await classificaRiga(llm, configLlm, contesto, riga.testo, attendi);
+      const classificazione = await classificaRiga(llm, configLlm, contesto, riga.testo, attendi, log);
 
       if (classificazione === null) {
         errori += 1;
