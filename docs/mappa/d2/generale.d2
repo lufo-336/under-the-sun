@@ -27,25 +27,25 @@ piattaforma: "Piattaforma applicativa · Docker Compose" {
     tooltip: "Clicca per aprire struttura React, stato Sprint 1 e codice reale"
   }
 
-  backend: "Backend · Node 22 + Express 5\nJWT HS256 · 9 test · PR #9 e #28 su main\nClicca per esplorare →" {
+  backend: "Backend · Node 22 + Express 5\nJWT · area socio · segnalazioni LLM\n106 test su main · Clicca per esplorare →" {
     class: fatto
     link: "#backend"
     tooltip: "Clicca per aprire pipeline Express, endpoint e codice reale"
   }
 
-  db: "Database · PostgreSQL 17 + dbmate\n14 tabelle · UTC · PR #6 su main\nClicca per esplorare →" {
+  db: "Database · PostgreSQL 17 + dbmate\n27 tabelle · 3 migrazioni · UTC\nClicca per esplorare →" {
     class: fatto
     shape: cylinder
     icon: ./icons/postgresql.svg
     link: "#database"
-    tooltip: "Clicca per aprire il modello ER (14 tabelle), Compose e SQL reale"
+    tooltip: "Clicca per aprire il modello ER, Compose e SQL reale"
   }
 
   frontend -> backend: "HTTP JSON /api · Bearer JWT (US-01)" {class: f-revisione}
   backend -> db: "SQL (pg.Pool · NUMERIC → number)" {class: f-fatto}
 }
 
-llm: "LLM API · piano gratuito (servizio esterno)\nclassifica segnalazioni + fallback 201\nClicca per il flusso →" {
+llm: "LLM API · Gemini, piano gratuito\nclassifica le segnalazioni in sottofondo\nClicca per il flusso →" {
   class: esterno
   shape: cloud
   link: "#flusso_llm"
@@ -64,7 +64,7 @@ dati: "Pipeline Dati · Python (Team DA)" {
     shape: cloud
   }
 
-  generatore: "Generatore + 123 controlli\ncampione giugno su main (PR #8)\nSprint 1: 2 anni (#18)\nClicca per esplorare →" {
+  generatore: "Generatore + controlli\n2 anni · 8 impianti · 240 soci\nsu main (PR #8 e #34)\nClicca per esplorare →" {
     class: fatto
     link: "#dati"
     tooltip: "Clicca per pipeline Python, configurazioni e codice reale"
@@ -93,7 +93,7 @@ devops: "GitHub · CI, Piano Sprint 1 e Storico" {
     tooltip: "Clicca per i 3 job della CI, Compose e processo Git"
   }
 
-  sprint1: "Piano Sprint 1 · 11 Issue\n#11–#20 e #25 (SAL 2: 4 dic)\nClicca per le dipendenze →" {
+  sprint1: "Piano Sprint 1 · 11 Issue\n6 chiuse · tappa ven 4 dic\nClicca per le dipendenze →" {
     class: sprint1
     link: "#sprint1"
     tooltip: "Clicca per il grafo delle dipendenze dello Sprint 1"
@@ -107,7 +107,7 @@ devops: "GitHub · CI, Piano Sprint 1 e Storico" {
 }
 
 utenti -> piattaforma.frontend: "HTTPS" {class: f-neutra}
-piattaforma.backend -> llm: "POST segnalazione · solo backend (#16)" {class: f-sprint1}
+piattaforma.backend -> llm: "dopo il POST · solo dal backend (PR #35, #38)" {class: f-fatto}
 piattaforma.db <-> dati: "13 CSV (seed HEADER match) · risultati batch offline" {class: f-fatto}
 dati -> devops: "verifica CI ad ogni PR · 11 Issue · storico completo" {
   class: f-fatto

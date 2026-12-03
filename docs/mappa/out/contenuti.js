@@ -17,9 +17,9 @@ window.UTS_DATA = {
     { date: 'ven 6 nov', title: '1 · Kickoff', desc: 'Creazione del repo su brief Buby Green; due team: WSA e data analyst', stato: 'fatto' },
     { date: '6 → 23 nov', title: '2 · Sprint 0 · Fondamenta', desc: 'Bozza docs 6 nov · piano v0.1 13 nov · DB in Docker 16 nov · campione dati 19 nov · backend, mappa e Pages 23 nov', stato: 'fatto' },
     { date: 'lun 23 nov', title: '3 · SAL 1 · schema e API congelati', desc: 'Schema e contratto API congelati; #6, #8, #9 su main (presentazione rimandata)', stato: 'fatto' },
-    { date: '23 nov → 4 dic', title: '4 · Sprint 1 (in corso)', desc: '11 Issue (#11–#20, #25) · unite #10 CI, #23 login JWT e #28 verbali · in revisione #30, #31, #32 · proposta DB #24', stato: 'sprint1', link: 'sprint1' },
-    { date: 'ven 27 nov', title: '5 · Mini SAL col cliente', desc: 'Stato progetto, architettura e 3–4 domande puntuali', stato: 'sprint1' },
-    { date: 'ven 4 dic', title: '6 · SAL 2', desc: 'Dataset 2 anni, modelli, classificazione testi', stato: 'sprint2' },
+    { date: '23 nov → 4 dic', title: '4 · Sprint 1 (in corso)', desc: '11 Issue, 6 chiuse · unite CI, login, verbali, area socio (#32, #36, #37), dataset 2 anni (#34), DB relazionale (#24) e segnalazioni LLM (#35) · in revisione #30, #31, #38', stato: 'sprint1', link: 'sprint1' },
+    { date: 'ven 27 nov', title: '5 · Mini SAL col cliente', desc: 'Svolto; unica richiesta del cliente: segnalazioni solo dentro il portale, niente email', stato: 'fatto' },
+    { date: 'ven 4 dic', title: '6 · Tappa interna', desc: 'Dataset 2 anni, modelli, classificazione testi (il SAL 2 avrà una nuova data)', stato: 'sprint1' },
     { date: '4 → 14 dic', title: '7 · Sprint 2', desc: 'Tutte le pagine, simulatore, batch e operatore/admin', stato: 'sprint2' },
     { date: 'ven 18 dic', title: '8 · SAL finale col cliente', desc: 'Prototipo con le 5 storie complete', stato: 'sprint2' },
     { date: 'gennaio 2027', title: '9 · Presentazione finale', desc: '2–3 lezioni di rifinitura, presentazione nell\'ultima', stato: 'sprint2' }
@@ -28,11 +28,11 @@ window.UTS_DATA = {
   views: {
     generale: {
       title: 'UnderTheSun — Architettura della piattaforma',
-      subtitle: 'Portale della <strong>Comunità Energetica Rinnovabile Buby Green</strong> · team <strong>PlusUltra</strong> · stato al <strong>27 novembre 2026</strong>. Clicca qualunque blocco nel diagramma qui sotto per aprirne i dettagli con zoom-in.',
+      subtitle: 'Portale della <strong>Comunità Energetica Rinnovabile Buby Green</strong> · team <strong>PlusUltra</strong> · stato al <strong>3 dicembre 2026</strong>. Clicca qualunque blocco nel diagramma qui sotto per aprirne i dettagli con zoom-in.',
       badges: [
-        { cls: 'fatto', text: '14 PR unite su main (#1–#3, #6, #8–#10, #21–#23, #26–#29)' },
-        { cls: 'revisione', text: 'PR in revisione: #30, #31, #32 · proposta DB #24' },
-        { cls: 'sprint1', text: 'Sprint 1 · 11 Issue, 3 chiuse (#12, #13, #25)' },
+        { cls: 'fatto', text: '21 PR unite su main · ultima #35 (segnalazioni LLM, 3 dic)' },
+        { cls: 'revisione', text: 'PR in revisione: #30, #31 (frontend) · #38 (Gemini e sottofondo)' },
+        { cls: 'sprint1', text: 'Sprint 1 · 11 Issue, 6 chiuse (#11–#14, #16, #25)' },
         { cls: 'sprint2', text: 'Sprint 2 · 4 → 14 dic' }
       ],
       diagrams: [
@@ -47,7 +47,7 @@ window.UTS_DATA = {
       choices: [
         {
           title: '1 · Il database è il punto d\'incontro',
-          body: 'Frontend e pipeline Python <strong>non si parlano mai</strong>: si incontrano nelle 14 tabelle. Lo schema SQL e <code>docs/api.md</code>, congelati al SAL 1, sono il contratto tra WSA e team dati.',
+          body: 'Frontend e pipeline Python <strong>non si parlano mai</strong>: si incontrano nelle tabelle del database (27 dopo la PR #24). Lo schema SQL e <code>docs/api.md</code>, congelati al SAL 1, sono il contratto tra WSA e team dati.',
           why: 'Due gruppi con competenze diverse lavorano in parallelo senza aspettarsi; se una parte cambia, la CI (job integrazione) se ne accorge subito.'
         },
         {
@@ -67,7 +67,7 @@ window.UTS_DATA = {
         },
         {
           title: '5 · L\'LLM aiuta ma non blocca',
-          body: 'La chiave dell\'LLM vive solo nel <code>.env</code> del backend. Se il servizio gratuito è lento o finisce la quota, la segnalazione si salva lo stesso (<code>201</code>) e l\'operatore la classifica a mano.',
+          body: 'La chiave dell\'LLM vive solo nel <code>.env</code> del backend. La segnalazione si salva e il socio riceve subito il <code>201</code>; la classificazione arriva dopo, in sottofondo (PR #38 in revisione). Se il servizio gratuito è lento o finisce la quota, la riga resta da classificare e la recupera <code>npm run classifica</code>.',
           why: 'Una segnalazione persa è peggio di una non classificata. Le colonne <code>*_llm</code> restano immutate per misurare l\'accuratezza (US-12).'
         },
         {
@@ -80,21 +80,21 @@ window.UTS_DATA = {
 
     database: {
       title: 'Database · PostgreSQL 17 + dbmate',
-      subtitle: '<strong>Unito su main</strong> (PR #6 di <strong>Luca (@lufo-336)</strong>, approvata da <strong>Mirko (@mirkodivincenzo)</strong> e provata da <strong>Stefano (@stefanospadaccini-888)</strong> su Docker Desktop/Windows 11 e da <strong>Luca (@lufo-336)</strong> su Podman/Fedora). Schema <strong>congelato al SAL 1</strong> con <strong>14 tabelle</strong>: anagrafiche (<code>socio</code>, <code>utente</code>, <code>impianto</code>, <code>parametro</code>, <code>verbale</code>), serie e bollette (<code>produzione_oraria</code>, <code>meteo_orario</code>, <code>consumo_orario</code>, <code>bolletta</code>), derivate (<code>previsione_produzione</code>, <code>previsione_consumo</code>, <code>ripartizione_mensile</code>, <code>anomalia</code>) e <code>segnalazione</code>.',
+      subtitle: '<strong>Unito su main</strong> (PR #6 di <strong>Luca (@lufo-336)</strong>, approvata da <strong>Mirko (@mirkodivincenzo)</strong> e provata da <strong>Stefano (@stefanospadaccini-888)</strong> su Docker Desktop/Windows 11 e da <strong>Luca (@lufo-336)</strong> su Podman/Fedora). Schema <strong>congelato al SAL 1</strong> con <strong>14 tabelle</strong>, a cui la PR #24 di <strong>Giuseppe (@ASTROBLAST25)</strong> (unita il 27 nov) aggiunge <strong>9 tabelle di riferimento</strong> (comuni, tipi, categorie, urgenze, stati), <strong>4 tabelle nuove</strong> (<code>segnalazione_anomalia</code>, <code>storico_segnalazione</code>, <code>tecnico</code>, <code>intervento</code>) e 4 trigger: <strong>27 tabelle</strong> in tutto. Le 14 tabelle principali: anagrafiche (<code>socio</code>, <code>utente</code>, <code>impianto</code>, <code>parametro</code>, <code>verbale</code>), serie e bollette (<code>produzione_oraria</code>, <code>meteo_orario</code>, <code>consumo_orario</code>, <code>bolletta</code>), derivate (<code>previsione_produzione</code>, <code>previsione_consumo</code>, <code>ripartizione_mensile</code>, <code>anomalia</code>) e <code>segnalazione</code>.',
       badges: [
         { cls: 'fatto', text: 'PR #6 unita su main · dbmate:2.38.1' },
-        { cls: 'fatto', text: '14 tabelle · vincoli CHECK · TZ=UTC · 13 CSV' },
-        { cls: 'sprint2', text: 'PR #24 proposta team dati (aperta, non su main)' },
-        { cls: 'sprint1', text: 'Sprint 1: 2 anni locali con CARTELLA_CSV=output (#18)' }
+        { cls: 'fatto', text: '27 tabelle · 3 migrazioni · TZ=UTC · 13 CSV' },
+        { cls: 'fatto', text: 'PR #24 unita (27 nov): riferimenti, storico, trigger, indici' },
+        { cls: 'fatto', text: 'Dataset 2 anni caricato in locale: 4,2 M righe orarie in ~3 min' }
       ],
       links: [
         { label: 'PR #6 su GitHub ↗', href: 'https://github.com/lufo-336/under-the-sun/pull/6' },
-        { label: 'PR #24 (proposta team dati) ↗', href: 'https://github.com/lufo-336/under-the-sun/pull/24', secondary: true },
+        { label: 'PR #24 (design relazionale) ↗', href: 'https://github.com/lufo-336/under-the-sun/pull/24', secondary: true },
         { label: 'Issue #18 (dataset 2 anni) ↗', href: 'https://github.com/lufo-336/under-the-sun/issues/18', secondary: true }
       ],
       diagrams: [
         { id: 'database_avvio', caption: 'Avvio in Docker Compose · healthcheck e depends_on' },
-        { id: 'database', caption: 'Modello relazionale completo · 14 tabelle', hint: 'Usa "Espandi" per leggere tutte le colonne a schermo intero' }
+        { id: 'database', caption: 'Modello relazionale · le 14 tabelle principali (le 13 della PR #24 sono descritte sopra)', hint: 'Usa "Espandi" per leggere tutte le colonne a schermo intero' }
       ],
       fatto: {
         title: 'Già fatto in quest\'area',
@@ -105,8 +105,9 @@ window.UTS_DATA = {
           { date: '22 nov', who: 'Luca (@lufo-336)', what: 'Schema SQL allineato al data dictionary v1 del team dati (commit <code>5f1ec52</code>)', ref: 'PR #6', href: 'https://github.com/lufo-336/under-the-sun/pull/6', stato: 'fatto' },
           { date: '23 nov', who: 'Stefano (@stefanospadaccini-888) · Luca (@lufo-336)', what: 'Prova del commit finale con i 13 CSV della PR #8: avvio, migrazioni e seed su Docker Desktop/Windows 11 (Stefano) e su Podman/Fedora (Luca)', ref: 'PR #6', href: 'https://github.com/lufo-336/under-the-sun/pull/6', stato: 'fatto' },
           { date: '23 nov', who: 'Luca (@lufo-336)', what: 'Merge su <code>main</code> (<code>31dfa21</code>); schema iniziale congelato al SAL 1', ref: 'PR #6', href: 'https://github.com/lufo-336/under-the-sun/pull/6', stato: 'fatto' },
-          { date: '23 nov', who: 'Giuseppe (@ASTROBLAST25)', what: 'Proposta aperta di seconda migrazione relazionale (tabelle di riferimento, storico interventi, trigger, indici e prove SQL/Python), non unita su <code>main</code>', ref: 'PR #24', href: 'https://github.com/lufo-336/under-the-sun/pull/24', stato: 'sprint2' },
-          { date: 'Sprint 1', who: 'Francesco (@francescocolohan)', what: 'Caricamento locale del dataset completo di 2 anni tramite <code>CARTELLA_CSV=output</code>', ref: 'Issue #18', href: 'https://github.com/lufo-336/under-the-sun/issues/18', stato: 'sprint1' }
+          { date: '23 → 27 nov', who: 'Giuseppe (@ASTROBLAST25)', what: 'Seconda migrazione relazionale: 9 tabelle di riferimento, <code>segnalazione_anomalia</code>, <code>storico_segnalazione</code>, <code>tecnico</code>, <code>intervento</code>, 4 trigger e indici, con prove SQL/Python. Provata su PostgreSQL 17 (migrazione, rollback, seed, test backend), approvata da Luca (@lufo-336) e unita il 27 nov (<code>bcfbc99</code>)', ref: 'PR #24', href: 'https://github.com/lufo-336/under-the-sun/pull/24', stato: 'fatto' },
+          { date: '30 nov', who: 'Luca (@lufo-336)', what: 'Dataset completo di 2 anni caricato in un Postgres locale con <code>CARTELLA_CSV=output</code>: 240 soci e 4,2 milioni di righe orarie in circa 3 minuti', ref: 'Issue #18', href: 'https://github.com/lufo-336/under-the-sun/issues/18', stato: 'fatto' },
+          { date: '30 nov → 3 dic', who: 'Luca (@lufo-336)', what: 'Terza migrazione: lo storico delle segnalazioni non registra la prima classificazione automatica dell\'LLM (<code>20261130090000_storico_ignora_classificazione.sql</code>)', ref: 'PR #35', href: 'https://github.com/lufo-336/under-the-sun/pull/35', stato: 'fatto' }
         ]
       },
       choices: [
@@ -198,16 +199,17 @@ SELECT setval(pg_get_serial_sequence('anomalia', 'id'), max(id)) FROM anomalia;`
 
     backend: {
       title: 'Backend · Node 22 + Express 5 + pg',
-      subtitle: 'Scheletro <strong>unito su main</strong> (PR #9 di <strong>Stefano (@stefanospadaccini-888)</strong>, merge <code>c0adefd</code>): Express <code>^5.3.0</code>, <code>pg ^8.23.1</code>, <code>jsonwebtoken ^9.0.3</code>, <code>bcryptjs ^3.0.3</code>, <strong>6 endpoint su main</strong> e <strong>9 test</strong> verdi: dal 27 nov anche <code>/api/verbali</code> (PR #28 di <strong>Geoffrey (@geoffreyagwasim)</strong>). In revisione la PR #32 di <strong>Stefano (@stefanospadaccini-888)</strong> (<code>/api/me/riepilogo</code>); poi segnalazioni LLM (<code>#16</code>).',
+      subtitle: 'Scheletro <strong>unito su main</strong> (PR #9 di <strong>Stefano (@stefanospadaccini-888)</strong>, merge <code>c0adefd</code>): Express <code>^5.3.0</code>, <code>pg ^8.23.1</code>, <code>jsonwebtoken ^9.0.3</code>, <code>bcryptjs ^3.0.3</code>, <strong>10 endpoint su main</strong> e <strong>106 test</strong> verdi. Dal 27 nov <code>/api/verbali</code> (PR #28 di <strong>Geoffrey (@geoffreyagwasim)</strong>); dal 30 nov al 2 dic l\'area socio <code>/api/me/riepilogo</code> e <code>/api/me/consumi</code> (PR #32, #36, #37 di <strong>Stefano (@stefanospadaccini-888)</strong>); dal 3 dic le segnalazioni classificate dall\'LLM (PR #35 di <strong>Luca (@lufo-336)</strong>). In revisione la PR #38: Gemini e classificazione in sottofondo.',
       badges: [
-        { cls: 'fatto', text: 'PR #9 e #28 unite su main · 6 endpoint · 9/9 test verdi' },
-        { cls: 'revisione', text: 'PR #32 in revisione (/api/me/riepilogo)' },
-        { cls: 'sprint1', text: 'Sprint 1: #14, #16 (Stefano) · #25 chiusa (Geoffrey)' }
+        { cls: 'fatto', text: 'Su main: 10 endpoint · 106 test (anche su PostgreSQL vero con PGlite)' },
+        { cls: 'fatto', text: 'Issue #14, #16 e #25 chiuse' },
+        { cls: 'revisione', text: 'PR #38 in revisione (Gemini, classificazione in sottofondo)' }
       ],
       links: [
         { label: 'PR #9 su GitHub ↗', href: 'https://github.com/lufo-336/under-the-sun/pull/9' },
         { label: 'PR #28 (verbali, unita) ↗', href: 'https://github.com/lufo-336/under-the-sun/pull/28', secondary: true },
-        { label: 'PR #32 (riepilogo socio) ↗', href: 'https://github.com/lufo-336/under-the-sun/pull/32', secondary: true },
+        { label: 'PR #37 (consumi socio) ↗', href: 'https://github.com/lufo-336/under-the-sun/pull/37', secondary: true },
+        { label: 'PR #35 (segnalazioni LLM) ↗', href: 'https://github.com/lufo-336/under-the-sun/pull/35', secondary: true },
         { label: 'Flusso segnalazione + LLM →', internal: 'flusso_llm', secondary: true },
         { label: 'Issue #14 ↗', href: 'https://github.com/lufo-336/under-the-sun/issues/14', secondary: true },
         { label: 'Issue #16 ↗', href: 'https://github.com/lufo-336/under-the-sun/issues/16', secondary: true },
@@ -223,9 +225,11 @@ SELECT setval(pg_get_serial_sequence('anomalia', 'id'), max(id)) FROM anomalia;`
           { date: '23 nov', who: 'Stefano (@stefanospadaccini-888)', what: 'Scheletro Express 5 + <code>pg</code> + JWT HS256: 4 endpoint (<code>/api/salute</code>, <code>/api/auth/login</code>, <code>/api/auth/me</code>, <code>/api/impianti</code>), script <code>crea-utenti</code> e 7 test con <code>node:test</code> + <code>supertest</code>', ref: 'PR #9', href: 'https://github.com/lufo-336/under-the-sun/pull/9', stato: 'fatto' },
           { date: '23 nov', who: 'Luca (@lufo-336)', what: 'Approvazione PR #9 (verificati 7/7 test, build su Podman Fedora, <code>crea-utenti</code> e 200/403) e merge su <code>main</code> (<code>c0adefd</code>)', ref: 'PR #9', href: 'https://github.com/lufo-336/under-the-sun/pull/9', stato: 'fatto' },
           { date: '25 → 27 nov', who: 'Geoffrey (@geoffreyagwasim)', what: 'Endpoint <code>GET /api/verbali</code> e <code>GET /api/verbali/:id</code> per ruolo <code>admin</code> con test (9/9 verdi) e controllo dell\'id; approvata da Luca (@lufo-336) e unita su <code>main</code> il 27 nov (<code>99606de</code>), chiude #25', ref: 'PR #28', href: 'https://github.com/lufo-336/under-the-sun/pull/28', stato: 'fatto' },
-          { date: '25 nov', who: 'Stefano (@stefanospadaccini-888)', what: 'Query del riepilogo annuale e <code>GET /api/me/riepilogo</code> per il socio loggato (12 test), con documentazione in <code>docs/api.md</code> (6 file, +181 righe, PR aperta in revisione)', ref: 'PR #32', href: 'https://github.com/lufo-336/under-the-sun/pull/32', stato: 'revisione' },
-          { date: 'Sprint 1', who: 'Stefano (@stefanospadaccini-888)', what: 'Endpoint area socio <code>GET /api/me/riepilogo</code> e <code>GET /api/me/consumi</code> (US-02)', ref: 'Issue #14', href: 'https://github.com/lufo-336/under-the-sun/issues/14', stato: 'sprint1' },
-          { date: 'Sprint 1', who: 'Stefano (@stefanospadaccini-888)', what: 'Endpoint segnalazioni socio <code>GET</code> / <code>POST /api/me/segnalazioni</code> con chiamata LLM e fallback <code>201</code> (US-05)', ref: 'Issue #16', href: 'https://github.com/lufo-336/under-the-sun/issues/16', stato: 'sprint1' }
+          { date: '25 → 30 nov', who: 'Stefano (@stefanospadaccini-888)', what: 'Query del riepilogo annuale e <code>GET /api/me/riepilogo</code> per il socio loggato (12 test); approvata da Luca (@lufo-336) e unita il 30 nov (<code>0a0e019</code>)', ref: 'PR #32', href: 'https://github.com/lufo-336/under-the-sun/pull/32', stato: 'fatto' },
+          { date: '1 → 2 dic', who: 'Stefano (@stefanospadaccini-888)', what: 'Riepilogo dalla data di adesione del socio e primi test su PostgreSQL vero con PGlite; approvata da Luca (@lufo-336) e unita il 2 dic (<code>4016fad</code>)', ref: 'PR #36', href: 'https://github.com/lufo-336/under-the-sun/pull/36', stato: 'fatto' },
+          { date: '1 → 2 dic', who: 'Stefano (@stefanospadaccini-888)', what: '<code>GET /api/me/consumi</code>: serie dei consumi reali e previsti del socio con controllo dei parametri; approvata da Luca (@lufo-336) e unita il 2 dic (<code>ce67675</code>), chiude #14', ref: 'PR #37', href: 'https://github.com/lufo-336/under-the-sun/pull/37', stato: 'fatto' },
+          { date: '30 nov → 3 dic', who: 'Luca (@lufo-336)', what: 'Modulo LLM, <code>GET</code> / <code>POST /api/me/segnalazioni</code>, filtro dei dati personali e comando <code>npm run classifica</code>; approvata da Stefano (@stefanospadaccini-888) e unita il 3 dic (<code>aaf6f2b</code>), chiude #16', ref: 'PR #35', href: 'https://github.com/lufo-336/under-the-sun/pull/35', stato: 'fatto' },
+          { date: '3 dic', who: 'Luca (@lufo-336)', what: 'Gemini come fornitore LLM e classificazione in sottofondo: il <code>POST</code> risponde subito', ref: 'PR #38', href: 'https://github.com/lufo-336/under-the-sun/pull/38', stato: 'revisione' }
         ]
       },
       table: {
@@ -236,8 +240,8 @@ SELECT setval(pg_get_serial_sequence('anomalia', 'id'), max(id)) FROM anomalia;`
           ['<span class="badge fatto">Su main</span>', '<code>POST /api/auth/login</code> · <code>GET /api/auth/me</code>', 'pubblico / tutti i loggati', 'Stefano (@stefanospadaccini-888) · PR #9'],
           ['<span class="badge fatto">Su main</span>', '<code>GET /api/impianti</code>', 'operatore, admin', 'Stefano (@stefanospadaccini-888) · PR #9 (403 al socio)'],
           ['<span class="badge fatto">Su main</span>', '<code>GET /api/verbali</code> · <code>GET /api/verbali/:id</code>', 'admin', 'Geoffrey (@geoffreyagwasim) · Issue #25 · PR #28 (US-14)'],
-          ['<span class="badge revisione">In revisione</span>', '<code>GET /api/me/riepilogo</code> (PR #32) · <code>GET /api/me/consumi</code> (Sprint 1)', 'socio', 'Stefano (@stefanospadaccini-888) · Issue #14 (US-02)'],
-          ['<span class="badge sprint1">Sprint 1</span>', '<code>GET</code> / <code>POST /api/me/segnalazioni</code>', 'socio', 'Stefano (@stefanospadaccini-888) · Issue #16 (US-05 + LLM)'],
+          ['<span class="badge fatto">Su main</span>', '<code>GET /api/me/riepilogo</code> · <code>GET /api/me/consumi</code>', 'socio', 'Stefano (@stefanospadaccini-888) · Issue #14 · PR #32, #36, #37 (US-02)'],
+          ['<span class="badge fatto">Su main</span>', '<code>GET</code> / <code>POST /api/me/segnalazioni</code>', 'socio', 'Luca (@lufo-336) · Issue #16 · PR #35 (US-05 + LLM) · PR #38 in revisione'],
           ['<span class="badge sprint2">Sprint 2</span>', '<code>POST /api/me/simulazione</code>', 'socio', 'Stefano (@stefanospadaccini-888) · US-04'],
           ['<span class="badge sprint2">Sprint 2</span>', '<code>GET /api/impianti/:id</code> · <code>/api/impianti/:id/produzione</code> · <code>GET</code> / <code>PATCH /api/anomalie</code>', 'operatore, admin', 'Stefano (@stefanospadaccini-888) · US-06, US-07'],
           ['<span class="badge sprint2">Sprint 2</span>', '<code>GET</code> / <code>PATCH /api/segnalazioni</code> · <code>GET /api/comunita/kpi</code> · <code>/api/comunita/energia</code>', 'operatore, admin', 'Stefano (@stefanospadaccini-888) · US-08, US-09'],
@@ -248,7 +252,7 @@ SELECT setval(pg_get_serial_sequence('anomalia', 'id'), max(id)) FROM anomalia;`
         {
           title: 'Dependency injection per test istantanei',
           body: '<code>creaApp({ db, config })</code> riceve pool e config dall\'esterno: <code>server.js</code> passa Postgres, i test un DB finto in memoria.',
-          why: '<code>npm test</code> (9 test in <code>backend/test/api.test.js</code> con <code>node:test</code> + <code>supertest ^7.3.2</code>) gira in meno di un secondo anche senza database acceso.'
+          why: '<code>npm test</code> (106 test con <code>node:test</code> + <code>supertest</code>; le query più delicate anche su PostgreSQL vero in memoria con PGlite) gira in pochi secondi senza database acceso.'
         },
         {
           title: 'Login anti-enumerazione e JWT HS256',
@@ -309,74 +313,78 @@ router.get('/', async (req, res) => {
     },
 
     flusso_llm: {
-      title: 'Percorso di una segnalazione · LLM con fallback',
-      subtitle: '<strong>Solo schema, campione manuale e contratto sono su main</strong>: in <code>backend/src/</code> nessuna rotta o chiamata LLM è ancora implementata. Il flusso descrive quanto deciso e documentato in <code>docs/architettura.md</code>, <code>docs/api.md</code> e <code>data/GUIDA-DATASET.md</code>; implementazione backend (<code>#16</code>), UI socio (<code>#17</code>) e prompt con testi (<code>#19</code>) nello Sprint 1.',
+      title: 'Percorso di una segnalazione · LLM in sottofondo',
+      subtitle: '<strong>Su main dal 3 dic</strong> (PR #35 di <strong>Luca (@lufo-336)</strong>, approvata da <strong>Stefano (@stefanospadaccini-888)</strong>): modulo LLM su due strati, <code>GET</code> / <code>POST /api/me/segnalazioni</code>, filtro dei dati personali e comando di recupero <code>npm run classifica</code>. <strong>In revisione la PR #38</strong>: fornitore <strong>Gemini</strong> (<code>gemini-3.5-flash-lite</code>, piano gratuito) e classificazione <strong>in sottofondo</strong>, con il <code>201</code> che arriva subito. Il diagramma mostra il flusso della PR #38.',
       badges: [
-        { cls: 'fatto', text: 'Su main: tabella segnalazione, CHECK, campione (15 righe) e contratto API' },
-        { cls: 'sprint1', text: 'Da implementare in Sprint 1: #16 (backend) · #17 (frontend) · #19 (prompt)' }
+        { cls: 'fatto', text: 'Su main: modulo LLM, endpoint, migrazione e npm run classifica (PR #35)' },
+        { cls: 'revisione', text: 'PR #38: Gemini e classificazione in sottofondo' },
+        { cls: 'sprint1', text: 'Da fare: interfaccia socio (#17) · prompt e misura dell\'accuratezza (#19)' }
       ],
       links: [
+        { label: 'PR #35 (su main) ↗', href: 'https://github.com/lufo-336/under-the-sun/pull/35' },
+        { label: 'PR #38 (in revisione) ↗', href: 'https://github.com/lufo-336/under-the-sun/pull/38', secondary: true },
+        { label: 'docs/llm.md ↗', href: 'https://github.com/lufo-336/under-the-sun/blob/main/docs/llm.md', secondary: true },
         { label: 'Vai al Backend →', internal: 'backend', secondary: true },
-        { label: 'Issue #16 ↗', href: 'https://github.com/lufo-336/under-the-sun/issues/16' },
         { label: 'Issue #17 ↗', href: 'https://github.com/lufo-336/under-the-sun/issues/17', secondary: true },
         { label: 'Issue #19 ↗', href: 'https://github.com/lufo-336/under-the-sun/issues/19', secondary: true }
       ],
       diagrams: [
-        { id: 'flusso_llm', caption: 'Flusso progettato · caso normale vs LLM irraggiungibile (non ancora attivo su main)' }
+        { id: 'flusso_llm', caption: 'Flusso della PR #38 · il socio riceve subito il 201, l\'LLM classifica dopo' }
       ],
       fatto: {
         title: 'Già fatto in quest\'area',
         items: [
           { date: '6 → 23 nov', who: 'Luca (@lufo-336)', what: 'Flusso documentato in <code>docs/architettura.md</code> e contratto <code>POST /api/me/segnalazioni</code> / <code>PATCH /api/segnalazioni/:id</code> fissato in <code>docs/api.md</code>', ref: 'PR #2', href: 'https://github.com/lufo-336/under-the-sun/pull/2', stato: 'fatto' },
-          { date: '16 → 23 nov', who: 'Luca (@lufo-336)', what: 'Tabella <code>segnalazione</code> su PostgreSQL con colonne <code>*_llm</code> immutabili e <code>CHECK</code> su 3 canali, 6 categorie, 3 urgenze e 3 stati (<code>NULL</code> ammessi in fallback)', ref: 'PR #6', href: 'https://github.com/lufo-336/under-the-sun/pull/6', stato: 'fatto' },
-          { date: '19 → 23 nov', who: 'Francesco (@francescocolohan)', what: '15 segnalazioni nel campione giugno 2026 (<code>data/esempi/segnalazione.csv</code>) con colonne <code>*_llm</code> compilate a mano e correzioni simulate', ref: 'PR #8', href: 'https://github.com/lufo-336/under-the-sun/pull/8', stato: 'fatto' },
-          { date: 'Sprint 1', who: 'Stefano (@stefanospadaccini-888)', what: 'Implementazione backend <code>GET</code> / <code>POST /api/me/segnalazioni</code> con chiamata LLM, provider finto per test e fallback <code>201</code>', ref: 'Issue #16', href: 'https://github.com/lufo-336/under-the-sun/issues/16', stato: 'sprint1' },
-          { date: 'Sprint 1', who: 'Mirko (@mirkodivincenzo)', what: 'Pagina socio per invio e storico segnalazioni collegata al backend (US-05)', ref: 'Issue #17', href: 'https://github.com/lufo-336/under-the-sun/issues/17', stato: 'sprint1' },
-          { date: 'Sprint 1', who: 'Francesco (@francescocolohan)', what: '200–300 segnalazioni etichettate (<code>segnalazione_etichette.csv</code>) e prompt definitivo LLM', ref: 'Issue #19', href: 'https://github.com/lufo-336/under-the-sun/issues/19', stato: 'sprint1' },
+          { date: '16 → 23 nov', who: 'Luca (@lufo-336)', what: 'Tabella <code>segnalazione</code> su PostgreSQL con colonne <code>*_llm</code> immutabili e <code>CHECK</code> su canali, categorie, urgenze e stati (<code>NULL</code> ammessi se manca la classificazione)', ref: 'PR #6', href: 'https://github.com/lufo-336/under-the-sun/pull/6', stato: 'fatto' },
+          { date: '25 → 27 nov', who: 'Francesco (@francescocolohan)', what: '282 segnalazioni nel dataset completo, con etichette per la misura dell\'accuratezza', ref: 'PR #34', href: 'https://github.com/lufo-336/under-the-sun/pull/34', stato: 'fatto' },
+          { date: '30 nov → 3 dic', who: 'Luca (@lufo-336)', what: 'Modulo LLM su due strati (<code>completa()</code> con fornitori <code>openai</code> e <code>finto</code>; <code>classificaSegnalazione()</code>), prompt in <code>backend/prompts/</code>, filtro di email, telefoni, IBAN, codici fiscali e POD, <code>GET</code> / <code>POST /api/me/segnalazioni</code>, migrazione dello storico e <code>npm run classifica</code>; unita il 3 dic, chiude #16', ref: 'PR #35', href: 'https://github.com/lufo-336/under-the-sun/pull/35', stato: 'fatto' },
+          { date: '3 dic', who: 'Luca (@lufo-336)', what: 'Fornitore Gemini al posto di Mistral (che non ha più un piano API gratuito) e classificazione in sottofondo dopo il salvataggio', ref: 'PR #38', href: 'https://github.com/lufo-336/under-the-sun/pull/38', stato: 'revisione' },
+          { date: 'Sprint 1', who: 'Mirko (@mirkodivincenzo)', what: 'Pagina socio per invio e storico segnalazioni, con il badge «In attesa di classificazione»', ref: 'Issue #17', href: 'https://github.com/lufo-336/under-the-sun/issues/17', stato: 'sprint1' },
+          { date: 'Sprint 1', who: 'Francesco (@francescocolohan)', what: 'Prompt definitivo e misura dell\'accuratezza sulle segnalazioni etichettate', ref: 'Issue #19', href: 'https://github.com/lufo-336/under-the-sun/issues/19', stato: 'sprint1' },
           { date: 'Sprint 2', who: 'Stefano (@stefanospadaccini-888) · Team dati', what: 'Coda operatore (<code>GET</code> / <code>PATCH /api/segnalazioni</code>) e misura dell\'accuratezza LLM (US-08, US-12)', ref: 'Piano v0.2', href: 'https://github.com/lufo-336/under-the-sun/blob/main/docs/piano-di-progetto.md', stato: 'sprint2' }
         ]
       },
       choices: [
         {
-          title: 'Canali, categorie e urgenze già fissati nei CHECK SQL',
-          body: 'Canali: <code>email</code>, <code>portale</code>, <code>interno</code> (con <code>socio_id = NULL</code>). 6 categorie: <code>guasto_impianto</code>, <code>bolletta_pagamenti</code>, <code>incentivi_ripartizione</code>, <code>adesione_recesso</code>, <code>informazioni</code>, <code>reclamo</code>. 3 urgenze: <code>alta</code>, <code>media</code>, <code>bassa</code>.',
-          why: 'Lo schema PostgreSQL rifiuta qualsiasi etichetta fuori contratto prima ancora che entrino in coda.'
+          title: 'Il socio non aspetta l\'LLM',
+          body: 'Il <code>POST</code> fa l\'<code>INSERT</code> e risponde subito con <code>categoria</code> e <code>urgenza</code> a <code>null</code>. La classificazione parte dopo e la si vede al <code>GET</code> successivo (PR #38).',
+          why: 'Sul piano gratuito di Gemini una risposta arriva in meno di 1 s come in oltre 15 s: misurate 27 chiamate il 3 dic, da 0,7 a 18 s.'
         },
         {
-          title: 'Segnalazione dal portale e impianto opzionale',
-          body: 'Il socio invia testo libero (<code>POST /api/me/segnalazioni</code> con <code>canale = \'portale\'</code> e <code>impianto_id</code> opzionale/<code>null</code>). Nello schema SQL esiste anche <code>impianto_id_llm</code> (segnato da confermare in <code>GUIDA-DATASET.md</code>).',
-          why: 'Il socio non deve conoscere i nomi tecnici degli impianti; eventuali estrazioni dell\'LLM restano verificabili dall\'operatore.'
+          title: 'Un solo UPDATE, che riempie solo ciò che è vuoto',
+          body: 'La classificazione in sottofondo e <code>npm run classifica</code> scrivono con la stessa query: le colonne <code>*_llm</code> solo se sono ancora nulle, <code>categoria</code>, <code>urgenza</code> e <code>impianto_id</code> solo se vuote (<code>COALESCE</code>).',
+          why: 'L\'impianto indicato dal socio e le correzioni dell\'operatore non si perdono mai, e la prima classificazione automatica non sporca lo storico.'
         },
         {
-          title: 'Mai perdere una segnalazione (fallback 201)',
-          body: 'In caso di timeout, errore o quota esaurita del piano gratuito, il salvataggio deve riuscire comunque con <code>categoria</code>, <code>urgenza</code> e <code>impianto_id</code> a <code>NULL</code> (i <code>CHECK</code> SQL li accettano).',
-          why: 'Un servizio gratuito può mancare anche durante la demo: il flusso del socio non si blocca mai.'
+          title: 'All\'LLM solo testo mascherato e comune',
+          body: 'Prima dell\'invio email, telefoni, IBAN, codici fiscali e codici POD diventano segnaposto (<code>[EMAIL]</code>, <code>[TELEFONO]</code>…); nel database resta il testo originale. Mai nome, email o id del socio. La risposta vale solo se categoria e urgenza sono negli elenchi del database.',
+          why: 'Minimizzazione dei dati (GDPR), e un testo che prova a «comandare» il modello produce al massimo una classificazione scartata.'
         },
         {
-          title: 'Piano gratuito, chiave nel backend e accuratezza (US-12)',
-          body: 'Per la futura implementazione (#16) è previsto l\'uso di un piano gratuito con chiave solo nel <code>.env</code> del backend e un provider finto per sviluppo/demo. Le colonne <code>*_llm</code> restano immutate mentre l\'operatore aggiorna solo i campi in uso.',
-          why: 'Nessun segreto nel browser e confronto diretto in SQL tra etichetta proposta dall\'LLM e correzione dell\'operatore.'
+          title: 'Fornitore intercambiabile, finto per test e CI',
+          body: 'Il client parla il formato <em>chat completions</em> di OpenAI: si passa da Gemini a Mistral o a un modello locale cambiando solo il <code>.env</code>. Con <code>LLM_PROVIDER=finto</code> le risposte sono deterministiche, senza rete né chiave.',
+          why: 'La CI non dipende da un servizio esterno, e per soci reali nell\'UE i termini di Gemini chiedono il piano a pagamento: il codice non cambia.'
         }
       ],
       codeBlocks: [
         {
-          file: 'docs/api.md · contratto POST /api/me/segnalazioni (da implementare in #16)',
+          file: 'docs/api.md · POST /api/me/segnalazioni (PR #38)',
           lang: 'json',
-          code: `// Richiesta (dal socio: solo testo)
+          code: `// Richiesta (dal socio: solo testo, impianto facoltativo)
 { "testo": "Da ieri l'app non mostra più i consumi di marzo", "impianto_id": null }
 
-// Risposta 201 Created (se l'LLM non risponde: categoria e urgenza sono null)
+// Risposta 201 Created: subito, senza aspettare l'LLM
 {
   "id": 318,
   "ts": "2026-11-06T15:02:11Z",
   "canale": "portale",
   "testo": "Da ieri l'app non mostra più i consumi di marzo",
-  "categoria": "informazioni",
-  "urgenza": "bassa",
+  "categoria": null,
+  "urgenza": null,
   "stato": "aperta",
   "impianto_id": null
 }`,
-          note: '<strong>Nota:</strong> al socio non vengono mai esposti i campi <code>*_llm</code>, visibili solo a operatore e admin (<code>GET /api/segnalazioni</code>).'
+          note: '<strong>Nota:</strong> categoria e urgenza compaiono al <code>GET /api/me/segnalazioni</code> successivo. Al socio non vengono mai esposti i campi <code>*_llm</code>, visibili solo a operatore e admin.'
         }
       ]
     },
@@ -469,16 +477,17 @@ if (!response.ok) {
 
     dati: {
       title: 'Pipeline dati · Python (pandas 3.1.1, numpy 2.5.5)',
-      subtitle: 'Generatore e <strong>123 controlli automatici</strong> uniti su <code>main</code> (<strong>PR #8</strong> di <strong>Francesco (@francescocolohan)</strong> con <strong>Giuseppe (@ASTROBLAST25)</strong> e <strong>Cecilia (@ceciliamontebello)</strong>): campione di giugno 2026 con <strong>15 CSV</strong> in <code>data/esempi/</code> (13 per il DB + 2 file di lavoro) e seed fisso <code>42</code>. Nello Sprint 1: dataset completo 2 anni (<code>#18</code>) e 200–300 segnalazioni + modelli (<code>#19</code>).',
+      subtitle: 'Generatore e <strong>123 controlli automatici</strong> uniti su <code>main</code> (<strong>PR #8</strong> di <strong>Francesco (@francescocolohan)</strong> con <strong>Giuseppe (@ASTROBLAST25)</strong> e <strong>Cecilia (@ceciliamontebello)</strong>): campione di giugno 2026 con <strong>15 CSV</strong> in <code>data/esempi/</code> (13 per il DB + 2 file di lavoro) e seed fisso <code>42</code>. Dal 27 nov su <code>main</code> anche il <strong>generatore del dataset completo</strong> (PR #34: 2 anni, 8 impianti, 240 soci, 282 segnalazioni e 8 verbali; i CSV restano fuori dal repo). Nello Sprint 1 restano prompt LLM e modelli (<code>#19</code>).',
       badges: [
         { cls: 'fatto', text: 'PR #8 unita su main · 15 CSV · 123/123 controlli' },
         { cls: 'fatto', text: 'Seed fisso 42 · Python >= 3.11' },
-        { cls: 'sprint2', text: 'PR #24 proposta DB aperta (non su main)' },
-        { cls: 'sprint1', text: 'Sprint 1: #18 (2 anni) · #19 (segnalazioni + modelli)' }
+        { cls: 'fatto', text: 'PR #34 unita: dataset 2 anni · PR #24 unita: DB relazionale' },
+        { cls: 'sprint1', text: 'Sprint 1: #19 (prompt LLM, modelli e formule)' }
       ],
       links: [
         { label: 'PR #8 su GitHub ↗', href: 'https://github.com/lufo-336/under-the-sun/pull/8' },
-        { label: 'PR #24 (proposta DB) ↗', href: 'https://github.com/lufo-336/under-the-sun/pull/24', secondary: true },
+        { label: 'PR #34 (dataset completo) ↗', href: 'https://github.com/lufo-336/under-the-sun/pull/34', secondary: true },
+        { label: 'PR #24 (DB relazionale) ↗', href: 'https://github.com/lufo-336/under-the-sun/pull/24', secondary: true },
         { label: 'Issue #18 (2 anni) ↗', href: 'https://github.com/lufo-336/under-the-sun/issues/18', secondary: true },
         { label: 'Issue #19 (testi e modelli) ↗', href: 'https://github.com/lufo-336/under-the-sun/issues/19', secondary: true }
       ],
@@ -493,9 +502,9 @@ if (!response.ok) {
           { date: '19 nov', who: 'Francesco (@francescocolohan)', what: '15 segnalazioni, anagrafiche, meteo Open-Meteo, produzione, consumi provvisori e bolletta del campione giugno 2026 (<code>b63bb2b</code> → <code>93c43b4</code>)', ref: 'PR #8', href: 'https://github.com/lufo-336/under-the-sun/pull/8', stato: 'fatto' },
           { date: '19 nov', who: 'Francesco (@francescocolohan)', what: 'Guida v1.8, verbale del 9 luglio 2026 (id 7), <code>controlli.py</code> (123 controlli) e grafici in <code>data/notebook/</code> (<code>70c4e29</code>)', ref: 'PR #8', href: 'https://github.com/lufo-336/under-the-sun/pull/8', stato: 'fatto' },
           { date: '20 → 23 nov', who: 'Mirko (@mirkodivincenzo) · Luca (@lufo-336)', what: 'Approvazioni PR #8 (20 e 23 nov) e merge su <code>main</code> (<code>e0d80d0</code>): 13 dei 15 CSV di <code>data/esempi/</code> caricati in Postgres (gli altri 2 sono file di lavoro)', ref: 'PR #8', href: 'https://github.com/lufo-336/under-the-sun/pull/8', stato: 'fatto' },
-          { date: '23 nov', who: 'Giuseppe (@ASTROBLAST25)', what: 'Proposta aperta di seconda migrazione relazionale del DB (tabelle di riferimento, storico, trigger, indici e prove SQL/Python)', ref: 'PR #24', href: 'https://github.com/lufo-336/under-the-sun/pull/24', stato: 'sprint2' },
-          { date: 'Sprint 1', who: 'Francesco (@francescocolohan)', what: 'Dataset completo di 2 anni (8 impianti, 240 soci, 17.520 ore, taratura PVGIS e profili ARERA) in <code>data/output/</code>', ref: 'Issue #18', href: 'https://github.com/lufo-336/under-the-sun/issues/18', stato: 'sprint1' },
-          { date: 'Sprint 1', who: 'Francesco (@francescocolohan)', what: '200–300 segnalazioni etichettate, prompt LLM, primi modelli e formule CER/simulatore', ref: 'Issue #19', href: 'https://github.com/lufo-336/under-the-sun/issues/19', stato: 'sprint1' }
+          { date: '23 → 27 nov', who: 'Giuseppe (@ASTROBLAST25)', what: 'Seconda migrazione relazionale del DB (tabelle di riferimento, storico, trigger, indici e prove SQL/Python); approvata da Luca (@lufo-336) e unita il 27 nov (<code>bcfbc99</code>)', ref: 'PR #24', href: 'https://github.com/lufo-336/under-the-sun/pull/24', stato: 'fatto' },
+          { date: '25 → 27 nov', who: 'Francesco (@francescocolohan)', what: 'Generatore del dataset completo di 2 anni (8 impianti, 240 soci, taratura PVGIS, consumi su profili ARERA, bollette, ripartizione), 282 segnalazioni, 8 verbali e guida v1.10; approvata da Luca (@lufo-336) e unita il 27 nov (<code>44ae898</code>). I CSV completi restano sul Drive', ref: 'PR #34', href: 'https://github.com/lufo-336/under-the-sun/pull/34', stato: 'fatto' },
+          { date: 'Sprint 1', who: 'Francesco (@francescocolohan)', what: 'Prompt LLM definitivo, primi modelli e formule CER/simulatore', ref: 'Issue #19', href: 'https://github.com/lufo-336/under-the-sun/issues/19', stato: 'sprint1' }
         ]
       },
       table: {
@@ -559,11 +568,12 @@ def rng_socio(socio_id: int) -> np.random.Generator:
 
     devops: {
       title: 'CI, DevOps e processo Git',
-      subtitle: 'Su <code>main</code> ci sono <code>compose.yaml</code> (4 servizi: <code>db</code> Postgres 17, <code>migrate</code> dbmate, <code>seed</code>, <code>backend</code> Node 22 da PR #6 e #9), la mappa (PR #21, #22, #26, #29), il deploy su GitHub Pages (<strong>PR #27</strong>, <code>.github/workflows/pages.yml</code>) e, dal 27 nov, la <strong>CI</strong> (<strong>PR #10</strong>, <code>.github/workflows/ci.yml</code>, 3 job). Restano da attivare i check obbligatori su <code>protezione-main</code> (Issue #11).',
+      subtitle: 'Su <code>main</code> ci sono <code>compose.yaml</code> (4 servizi: <code>db</code> Postgres 17, <code>migrate</code> dbmate, <code>seed</code>, <code>backend</code> Node 22 da PR #6 e #9), la mappa (PR #21, #22, #26, #29), il deploy su GitHub Pages (<strong>PR #27</strong>, <code>.github/workflows/pages.yml</code>) e, dal 27 nov, la <strong>CI</strong> (<strong>PR #10</strong>, <code>.github/workflows/ci.yml</code>, 3 job). Dal 30 nov su <code>protezione-main</code> servono un\'approvazione e i 3 check CI verdi per unire (Issue #11 chiusa).',
       badges: [
         { cls: 'fatto', text: 'Compose (4 servizi) e GitHub Pages (PR #27) su main' },
         { cls: 'fatto', text: 'CI su main (PR #10, 27 nov) · 3/3 check verdi' },
-        { cls: 'sprint1', text: 'Sprint 1: #11 (check obbligatori) · #20 (QA + frontend Compose)' }
+        { cls: 'fatto', text: 'Check CI obbligatori su main dal 30 nov (#11)' },
+        { cls: 'sprint1', text: 'Sprint 1: #20 (QA + frontend Compose)' }
       ],
       links: [
         { label: 'PR #10 (CI, su main) ↗', href: 'https://github.com/lufo-336/under-the-sun/pull/10' },
@@ -584,7 +594,8 @@ def rng_socio(socio_id: int) -> np.random.Generator:
           { date: '23 nov', who: 'Luca (@lufo-336)', what: 'Workflow <code>.github/workflows/pages.yml</code> unito su <code>main</code> (<code>ac7e13b</code>) per pubblicare la mappa D2 su GitHub Pages', ref: 'PR #27', href: 'https://github.com/lufo-336/under-the-sun/pull/27', stato: 'fatto' },
           { date: '25 nov', who: 'Luca (@lufo-336)', what: 'Mappa web animata (questa pagina) al posto degli SVG statici: <code>pages.yml</code> pubblica <code>docs/mappa/out/</code>', ref: 'PR #29', href: 'https://github.com/lufo-336/under-the-sun/pull/29', stato: 'fatto' },
           { date: '23 → 27 nov', who: 'Luca (@lufo-336)', what: 'Workflow <code>.github/workflows/ci.yml</code> (3 job: backend, frontend, Compose + seed, +126 righe); approvato da Mirko (@mirkodivincenzo) e unito su <code>main</code> il 27 nov (<code>f8c2b71</code>)', ref: 'PR #10', href: 'https://github.com/lufo-336/under-the-sun/pull/10', stato: 'fatto' },
-          { date: 'Sprint 1', who: 'Luca (@lufo-336)', what: 'Merge di base chiusi con la PR #10 (27 nov); restano i check CI obbligatori su <code>main</code>', ref: 'Issue #11', href: 'https://github.com/lufo-336/under-the-sun/issues/11', stato: 'sprint1' },
+          { date: '30 nov', who: 'Luca (@lufo-336)', what: 'Ruleset <code>protezione-main</code>: per unire servono un\'approvazione e i 3 check CI verdi; chiusa la Issue #11', ref: 'Issue #11', href: 'https://github.com/lufo-336/under-the-sun/issues/11', stato: 'fatto' },
+          { date: '27 nov → 3 dic', who: 'Luca (@lufo-336)', what: 'Mappa aggiornata passo passo: stato al 27 nov (PR #33) e al 3 dic', ref: 'PR #33', href: 'https://github.com/lufo-336/under-the-sun/pull/33', stato: 'fatto' },
           { date: 'Sprint 1', who: 'Geoffrey (@geoffreyagwasim)', what: 'Review PR #10 (CI), prova pratica PR #23 e aggiunta del servizio <code>frontend</code> in <code>compose.yaml</code>', ref: 'Issue #20', href: 'https://github.com/lufo-336/under-the-sun/issues/20', stato: 'sprint1' }
         ]
       },
@@ -639,12 +650,12 @@ def rng_socio(socio_id: int) -> np.random.Generator:
 
     sprint1: {
       title: 'Piano Sprint 1 · Primo percorso completo (23 nov → 4 dic)',
-      subtitle: '<strong>Stato al 27 novembre 2026 · obiettivo SAL 2:</strong> un socio accede con login reale, vede la dashboard con dati veri dal DB e invia una segnalazione classificata dall\'LLM (US-01, US-02, US-05), mentre il team dati prepara i 2 anni completi e Geoffrey (@geoffreyagwasim) ha realizzato l\'endpoint verbali (US-14, PR #28 unita il 27 nov).',
+      subtitle: '<strong>Stato al 3 dicembre 2026 · obiettivo della tappa di ven 4 dic</strong> (il SAL 2 avrà una nuova data): un socio accede con login reale, vede la dashboard con dati veri dal DB e invia una segnalazione classificata dall\'LLM (US-01, US-02, US-05). <strong>Il backend di tutte e tre le storie è su main</strong>; restano il collegamento del frontend (#15, #17), il lavoro del team dati (#19) e la QA (#20).',
       badges: [
-        { cls: 'fatto', text: '#6, #8, #9, #10, #23, #28 su main' },
-        { cls: 'revisione', text: 'PR in revisione: #30, #31 (frontend), #32 (backend)' },
-        { cls: 'sprint1', text: '11 Issue · 3 chiuse (#12, #13, #25)' },
-        { cls: 'sprint2', text: 'Scadenza SAL 2: ven 4 dic' }
+        { cls: 'fatto', text: 'Su main: CI, login, verbali, area socio, dataset 2 anni, DB relazionale, segnalazioni LLM' },
+        { cls: 'revisione', text: 'PR in revisione: #30, #31 (frontend) · #38 (backend)' },
+        { cls: 'sprint1', text: '11 Issue · 6 chiuse (#11–#14, #16, #25)' },
+        { cls: 'sprint2', text: 'Tappa interna: ven 4 dic' }
       ],
       links: [
         { label: 'Milestone Sprint 1 su GitHub ↗', href: 'https://github.com/lufo-336/under-the-sun/milestone/1' },
@@ -654,17 +665,17 @@ def rng_socio(socio_id: int) -> np.random.Generator:
         { id: 'sprint1', caption: 'Grafo delle dipendenze delle 11 Issue (clicca un blocco per aprire la Issue su GitHub)' }
       ],
       table: {
-        title: 'Stato delle 11 Issue al 27 nov',
+        title: 'Stato delle 11 Issue al 3 dic',
         headers: ['Issue', 'Responsabile', 'PR collegata', 'Stato'],
         rows: [
-          ['<a href="https://github.com/lufo-336/under-the-sun/issues/11" target="_blank" rel="noopener">#11</a> · Merge di base (#6, #8, #9, #10) e check CI su main', 'Luca (@lufo-336)', '<a href="https://github.com/lufo-336/under-the-sun/pull/10" target="_blank" rel="noopener">PR #10</a> (unita 27 nov)', '<span class="badge sprint1">Aperta · restano i check CI</span>'],
+          ['<a href="https://github.com/lufo-336/under-the-sun/issues/11" target="_blank" rel="noopener">#11</a> · Merge di base (#6, #8, #9, #10) e check CI su main', 'Luca (@lufo-336)', '<a href="https://github.com/lufo-336/under-the-sun/pull/10" target="_blank" rel="noopener">PR #10</a> (unita 27 nov) · check obbligatori dal 30 nov', '<span class="badge fatto">Chiusa</span>'],
           ['<a href="https://github.com/lufo-336/under-the-sun/issues/12" target="_blank" rel="noopener">#12</a> · Riunire wireframe e restyling allineati al contratto API', 'Mirko (@mirkodivincenzo)', '<a href="https://github.com/lufo-336/under-the-sun/pull/23" target="_blank" rel="noopener">PR #23</a> (unita 25 nov)', '<span class="badge fatto">Chiusa</span>'],
           ['<a href="https://github.com/lufo-336/under-the-sun/issues/13" target="_blank" rel="noopener">#13</a> · [US-01] Frontend: login reale JWT e gestione errori', 'Mirko (@mirkodivincenzo)', '<a href="https://github.com/lufo-336/under-the-sun/pull/23" target="_blank" rel="noopener">PR #23</a> (unita 25 nov)', '<span class="badge fatto">Chiusa</span>'],
-          ['<a href="https://github.com/lufo-336/under-the-sun/issues/14" target="_blank" rel="noopener">#14</a> · [US-02] Backend: endpoint area socio (riepilogo e consumi)', 'Stefano (@stefanospadaccini-888)', '<a href="https://github.com/lufo-336/under-the-sun/pull/32" target="_blank" rel="noopener">PR #32</a> (riepilogo, in revisione)', '<span class="badge revisione">Aperta · PR in revisione</span>'],
+          ['<a href="https://github.com/lufo-336/under-the-sun/issues/14" target="_blank" rel="noopener">#14</a> · [US-02] Backend: endpoint area socio (riepilogo e consumi)', 'Stefano (@stefanospadaccini-888)', '<a href="https://github.com/lufo-336/under-the-sun/pull/32" target="_blank" rel="noopener">PR #32</a>, <a href="https://github.com/lufo-336/under-the-sun/pull/36" target="_blank" rel="noopener">#36</a>, <a href="https://github.com/lufo-336/under-the-sun/pull/37" target="_blank" rel="noopener">#37</a> (unite 30 nov e 2 dic)', '<span class="badge fatto">Chiusa</span>'],
           ['<a href="https://github.com/lufo-336/under-the-sun/issues/15" target="_blank" rel="noopener">#15</a> · [US-02] Frontend: dashboard socio collegata alle API reali', 'Mirko (@mirkodivincenzo)', '<a href="https://github.com/lufo-336/under-the-sun/pull/31" target="_blank" rel="noopener">PR #31</a> (in revisione)', '<span class="badge revisione">Aperta · PR in revisione</span>'],
-          ['<a href="https://github.com/lufo-336/under-the-sun/issues/16" target="_blank" rel="noopener">#16</a> · [US-05] Backend: segnalazioni socio con LLM e fallback', 'Stefano (@stefanospadaccini-888)', '—', '<span class="badge sprint1">Aperta</span>'],
+          ['<a href="https://github.com/lufo-336/under-the-sun/issues/16" target="_blank" rel="noopener">#16</a> · [US-05] Backend: segnalazioni socio con LLM e fallback', 'Luca (@lufo-336) · review Stefano (@stefanospadaccini-888)', '<a href="https://github.com/lufo-336/under-the-sun/pull/35" target="_blank" rel="noopener">PR #35</a> (unita 3 dic) · <a href="https://github.com/lufo-336/under-the-sun/pull/38" target="_blank" rel="noopener">PR #38</a> (in revisione)', '<span class="badge fatto">Chiusa</span>'],
           ['<a href="https://github.com/lufo-336/under-the-sun/issues/17" target="_blank" rel="noopener">#17</a> · [US-05] Frontend: invio e storico segnalazioni socio', 'Mirko (@mirkodivincenzo)', '—', '<span class="badge sprint1">Aperta</span>'],
-          ['<a href="https://github.com/lufo-336/under-the-sun/issues/18" target="_blank" rel="noopener">#18</a> · [Dati] Dataset completo di 2 anni (seed fisso e compatibilità)', 'Francesco (@francescocolohan)', '—', '<span class="badge sprint1">Aperta</span>'],
+          ['<a href="https://github.com/lufo-336/under-the-sun/issues/18" target="_blank" rel="noopener">#18</a> · [Dati] Dataset completo di 2 anni (seed fisso e compatibilità)', 'Francesco (@francescocolohan)', '<a href="https://github.com/lufo-336/under-the-sun/pull/34" target="_blank" rel="noopener">PR #34</a> (unita 27 nov)', '<span class="badge sprint1">Aperta</span>'],
           ['<a href="https://github.com/lufo-336/under-the-sun/issues/19" target="_blank" rel="noopener">#19</a> · [Dati] 200-300 segnalazioni etichettate, prompt LLM e formule', 'Francesco (@francescocolohan)', '—', '<span class="badge sprint1">Aperta</span>'],
           ['<a href="https://github.com/lufo-336/under-the-sun/issues/20" target="_blank" rel="noopener">#20</a> · [QA / DevOps] Review PR #10, prova PR #23 e frontend in Compose', 'Geoffrey (@geoffreyagwasim)', '—', '<span class="badge sprint1">Aperta</span>'],
           ['<a href="https://github.com/lufo-336/under-the-sun/issues/25" target="_blank" rel="noopener">#25</a> · [US-14] Backend: endpoint verbali assemblee', 'Geoffrey (@geoffreyagwasim)', '<a href="https://github.com/lufo-336/under-the-sun/pull/28" target="_blank" rel="noopener">PR #28</a> (unita 27 nov)', '<span class="badge fatto">Chiusa</span>']
@@ -683,8 +694,8 @@ def rng_socio(socio_id: int) -> np.random.Generator:
           why: 'Così nessuno lavora sugli stessi file di un altro né resta fermo senza sapere da dove partire.'
         },
         {
-          title: 'Stato due volte a settimana + mini SAL 27 nov',
-          body: 'Lunedì e giovedì 3 righe sul gruppo (<em>fatto · prossimo · bloccato</em>); ven 27 nov mini SAL col cliente con 3–4 domande precise.',
+          title: 'Stato due volte a settimana',
+          body: 'Lunedì e giovedì 3 righe sul gruppo (<em>fatto · prossimo · bloccato</em>). Il mini SAL col cliente del 27 nov si è svolto: l\'unica richiesta è stata tenere le segnalazioni dentro il portale.',
           why: 'Alimenta lo stato settimanale senza riunioni lunghe.'
         }
       ]
@@ -692,11 +703,11 @@ def rng_socio(socio_id: int) -> np.random.Generator:
 
     storico: {
       title: 'Storico del repository GitHub',
-      subtitle: 'Linea temporale verticale di tutte le <strong>Pull Request</strong> di <code>lufo-336/under-the-sun</code> dal 6 al 27 novembre 2026: <strong>14 PR unite su main</strong>, <strong>4 aperte</strong>, <strong>3 chiuse senza merge</strong>.',
+      subtitle: 'Linea temporale verticale di tutte le <strong>Pull Request</strong> di <code>lufo-336/under-the-sun</code> dal 6 novembre al 3 dicembre 2026: <strong>21 PR unite su main</strong>, <strong>3 aperte</strong>, <strong>3 chiuse senza merge</strong>.',
       badges: [
-        { cls: 'fatto', text: '14 PR unite su main' },
-        { cls: 'revisione', text: '3 PR in revisione (#30, #31, #32)' },
-        { cls: 'sprint2', text: '1 proposta team dati (#24) · 3 chiuse (#4, #5, #7)' }
+        { cls: 'fatto', text: '21 PR unite su main' },
+        { cls: 'revisione', text: '3 PR in revisione (#30, #31, #38)' },
+        { cls: 'sprint2', text: '3 chiuse senza merge (#4, #5, #7)' }
       ],
       links: [
         { label: 'Tutte le PR su GitHub ↗', href: 'https://github.com/lufo-336/under-the-sun/pulls?q=is%3Apr' },
@@ -705,16 +716,236 @@ def rng_socio(socio_id: int) -> np.random.Generator:
       isTimeline: true,
       timeline: [
         {
-          id: 'pr32',
-          order: 22,
-          date: '25 nov',
-          pr: 'PR #32',
+          id: 'pr38',
+          order: 28,
+          date: '3 dic',
+          pr: 'PR #38',
           status: 'revisione',
           statusLabel: 'In revisione',
           category: 'aperta',
+          author: 'Luca (@lufo-336)',
+          title: 'Segnalazioni: Gemini come fornitore e classificazione in sottofondo',
+          desc: 'Fornitore LLM predefinito Gemini (<code>gemini-3.5-flash-lite</code>, endpoint compatibile OpenAI) al posto di Mistral, nuova variabile <code>LLM_REASONING_EFFORT</code>; il <code>POST</code> salva e risponde subito, la classificazione arriva dopo in sottofondo con lo stesso <code>UPDATE</code> del recupero. 112 test, branch backend/llm-gemini (+334/−122 righe in 15 file).',
+          files: [
+            '.env.example',
+            'README.md',
+            'backend/README.md',
+            'backend/src/config.js',
+            'backend/src/server.js',
+            'backend/src/servizi/llm/client.js',
+            'backend/src/servizi/recupero.js',
+            'backend/src/servizi/segnalazioni.js',
+            'backend/test/db-vero.js',
+            'backend/test/llm-client.test.js',
+            'backend/test/segnalazioni.sql.test.js',
+            'backend/test/segnalazioni.test.js',
+            'compose.yaml',
+            'docs/api.md',
+            'docs/llm.md'
+          ],
+          commits: [
+            { hash: '72f9102', date: '3 dic', who: 'Luca (@lufo-336)', what: 'LLM: Gemini come fornitore predefinito e LLM_REASONING_EFFORT' },
+            { hash: '0892920', date: '3 dic', who: 'Luca (@lufo-336)', what: 'Segnalazioni: classificazione in sottofondo dopo il salvataggio (#17)' }
+          ],
+          links: [
+            { label: 'Apri PR #38 ↗', href: 'https://github.com/lufo-336/under-the-sun/pull/38' },
+            { label: 'Issue #17 ↗', href: 'https://github.com/lufo-336/under-the-sun/issues/17', secondary: true }
+          ]
+        },
+        {
+          id: 'pr37',
+          order: 27,
+          date: '1 → 2 dic',
+          pr: 'PR #37',
+          status: 'fatto',
+          statusLabel: 'Unita su main',
+          category: 'unita',
+          author: 'Stefano (@stefanospadaccini-888)',
+          title: 'Aggiunge GET /api/me/consumi: consumi reali e previsti del socio (#14)',
+          desc: 'Serie dei consumi reali e previsti del socio con controllo dei parametri, test su PostgreSQL vero (PGlite) e documentazione su branch backend/me-consumi (+386/−7 righe in 11 file). Approvata da Luca (@lufo-336), unita il 2 dic (ce67675).',
+          files: [
+            'backend/package-lock.json',
+            'backend/package.json',
+            'backend/src/routes/me.js',
+            'backend/src/servizi/consumi.js',
+            'backend/src/servizi/riepilogo.js',
+            'backend/test/consumi.sql.test.js',
+            'backend/test/consumi.test.js',
+            'backend/test/db-vero.js',
+            'backend/test/me.test.js',
+            'backend/test/riepilogo.sql.test.js',
+            'docs/api.md'
+          ],
+          commits: [
+            { hash: 'd1fa3b1', date: '1 dic', who: 'Stefano (@stefanospadaccini-888)', what: 'Consumi del socio: lettura e controllo dei parametri (#14)' },
+            { hash: 'c3b9549', date: '1 dic', who: 'Stefano (@stefanospadaccini-888)', what: 'GET /api/me/consumi: serie dei consumi reali e previsti del socio (#14)' },
+            { hash: '3dc1e13', date: '1 dic', who: 'Stefano (@stefanospadaccini-888)', what: 'docs: regole dei parametri e della risposta di /api/me/consumi' }
+          ],
+          links: [
+            { label: 'Apri PR #37 ↗', href: 'https://github.com/lufo-336/under-the-sun/pull/37' },
+            { label: 'Issue #14 ↗', href: 'https://github.com/lufo-336/under-the-sun/issues/14', secondary: true }
+          ]
+        },
+        {
+          id: 'pr36',
+          order: 26,
+          date: '1 → 2 dic',
+          pr: 'PR #36',
+          status: 'fatto',
+          statusLabel: 'Unita su main',
+          category: 'unita',
+          author: 'Stefano (@stefanospadaccini-888)',
+          title: 'Riepilogo socio: conta i consumi solo dalla data di adesione (#14)',
+          desc: 'Il riepilogo annuale parte dalla <code>data_adesione</code> del socio; primi test su PostgreSQL vero con PGlite (<code>test/db-vero.js</code>), su branch backend/riepilogo-adesione (+124/−7 righe in 6 file). Approvata da Luca (@lufo-336), unita il 2 dic (4016fad).',
+          files: [
+            'backend/package-lock.json',
+            'backend/package.json',
+            'backend/src/servizi/riepilogo.js',
+            'backend/test/db-vero.js',
+            'backend/test/riepilogo.sql.test.js',
+            'docs/api.md'
+          ],
+          commits: [
+            { hash: 'e4eb623', date: '1 dic', who: 'Stefano (@stefanospadaccini-888)', what: 'Riepilogo: conta i consumi solo dalla data di adesione del socio' },
+            { hash: 'de03942', date: '1 dic', who: 'Stefano (@stefanospadaccini-888)', what: 'Documenta in api.md che kwh_consumati parte dalla data di adesione' },
+            { hash: '6e4418a', date: '1 dic', who: 'Stefano (@stefanospadaccini-888)', what: 'Test del riepilogo su PostgreSQL vero con PGlite (socio che aderisce a metà anno)' }
+          ],
+          links: [
+            { label: 'Apri PR #36 ↗', href: 'https://github.com/lufo-336/under-the-sun/pull/36' },
+            { label: 'Issue #14 ↗', href: 'https://github.com/lufo-336/under-the-sun/issues/14', secondary: true }
+          ]
+        },
+        {
+          id: 'pr35',
+          order: 25,
+          date: '30 nov → 3 dic',
+          pr: 'PR #35',
+          status: 'fatto',
+          statusLabel: 'Unita su main',
+          category: 'unita',
+          author: 'Luca (@lufo-336)',
+          title: 'Segnalazioni classificate dall\'LLM: modulo, endpoint e migrazione (#16)',
+          desc: 'Modulo LLM su due strati (trasporto <code>completa()</code> con fornitori <code>openai</code> e <code>finto</code>, caso d\'uso <code>classificaSegnalazione()</code>), filtro dei dati personali, <code>GET</code>/<code>POST /api/me/segnalazioni</code>, migrazione dello storico, comando <code>npm run classifica</code> e <code>docs/llm.md</code>; 106 test, su branch backend/segnalazioni-llm (+2460/−12 righe in 27 file). Approvata da Stefano (@stefanospadaccini-888), unita il 3 dic (aaf6f2b); chiude la Issue #16.',
+          files: [
+            '.env.example',
+            'README.md',
+            'backend/Dockerfile',
+            'backend/README.md',
+            'backend/package.json',
+            'backend/prompts/classifica-segnalazione.txt',
+            'backend/scripts/classifica-segnalazioni.js',
+            'backend/src/app.js',
+            'backend/src/config.js',
+            'backend/src/errori.js',
+            'backend/src/routes/me.js',
+            'backend/src/server.js',
+            'backend/src/servizi/llm/classifica.js',
+            'backend/src/servizi/llm/client.js',
+            'backend/src/servizi/llm/finto.js',
+            'backend/src/servizi/llm/maschera.js',
+            'backend/src/servizi/recupero.js',
+            'backend/src/servizi/segnalazioni.js',
+            'backend/test/llm-classifica.test.js',
+            'backend/test/llm-client.test.js',
+            'backend/test/recupero.test.js',
+            'backend/test/segnalazioni.sql.test.js',
+            'backend/test/segnalazioni.test.js',
+            'compose.yaml',
+            'db/migrations/20261130090000_storico_ignora_classificazione.sql',
+            'docs/api.md',
+            'docs/llm.md'
+          ],
+          commits: [
+            { hash: 'bb25eba', date: '2 dic', who: 'Luca (@lufo-336)', what: 'Modulo LLM: configurazione, client OpenAI-compatibile e fornitore finto' },
+            { hash: '97cdd26', date: '2 dic', who: 'Luca (@lufo-336)', what: 'Classificazione delle segnalazioni: prompt v0, maschera dei dati personali' },
+            { hash: 'daf6f5a', date: '2 dic', who: 'Luca (@lufo-336)', what: 'GET e POST /api/me/segnalazioni con classificazione LLM' },
+            { hash: '279b1ed', date: '2 dic', who: 'Luca (@lufo-336)', what: 'Storico delle segnalazioni: non registra la prima classificazione automatica' },
+            { hash: '6c9b661', date: '2 dic', who: 'Luca (@lufo-336)', what: 'Comando npm run classifica per le segnalazioni senza classificazione' },
+            { hash: '213a50c', date: '2 dic', who: 'Luca (@lufo-336)', what: 'Documentazione dell\'LLM: docs/llm.md, api.md e README (#16)' },
+            { hash: '59fea08', date: '2 dic', who: 'Luca (@lufo-336)', what: 'Test delle query delle segnalazioni su PostgreSQL vero (PGlite) (#16)' },
+            { hash: 'aa2ceb0', date: '3 dic', who: 'Luca (@lufo-336)', what: 'Segnalazioni: telefoni con la barra e tetto all\'attesa del recupero' }
+          ],
+          links: [
+            { label: 'Apri PR #35 ↗', href: 'https://github.com/lufo-336/under-the-sun/pull/35' },
+            { label: 'Issue #16 ↗', href: 'https://github.com/lufo-336/under-the-sun/issues/16', secondary: true }
+          ]
+        },
+        {
+          id: 'pr34',
+          order: 24,
+          date: '25 → 27 nov',
+          pr: 'PR #34',
+          status: 'fatto',
+          statusLabel: 'Unita su main',
+          category: 'unita',
+          author: 'Francesco (@francescocolohan)',
+          title: 'Dataset completo v1: generatore per 2 anni, 8 impianti e 240 soci (Issue #18)',
+          desc: 'Generatore Python con seed fisso (PVGIS, meteo, consumi tarati su ARERA, bollette, ripartizione), testi di 282 segnalazioni e 8 verbali, guida v1.10, su branch dati/dataset-completo (+2935/−142 righe in 25 file). Il dataset completo resta fuori dal repo (zip sul Drive). Approvata da Luca (@lufo-336), unita il 27 nov (44ae898).',
+          files: [
+            'data/GUIDA-DATASET.md',
+            'data/data-dictionary.md',
+            'data/generazione/config.py',
+            'data/generazione/consumi.py',
+            'data/generazione/controlli.py',
+            'data/generazione/derivate.py',
+            'data/generazione/genera.py',
+            'data/generazione/meteo.py',
+            'data/generazione/produzione.py',
+            'data/generazione/pvgis.py',
+            'data/generazione/testi.py',
+            'data/notebook/ (5 grafici .png)',
+            'data/testi/segnalazioni_sorgente.csv',
+            'data/testi/verbali/ (8 verbali .md)'
+          ],
+          commits: [
+            { hash: '106bdc4', date: '25 nov', who: 'Francesco (@francescocolohan)', what: 'Guida dataset v1.9: calendario scolastico 2024/25, condivisione su Drive' },
+            { hash: 'a604820', date: '26 nov', who: 'Francesco (@francescocolohan)', what: 'Dataset completo, parte 1: taratura PVGIS, anomalie e controlli' },
+            { hash: '97722ee', date: '27 nov', who: 'Francesco (@francescocolohan)', what: 'Dataset completo, parte 2: consumi calibrati su ARERA e bollette' },
+            { hash: 'c45b144', date: '27 nov', who: 'Francesco (@francescocolohan)', what: 'Guida dataset v1.10 e testi delle segnalazioni' },
+            { hash: 'ddc97e8', date: '27 nov', who: 'Francesco (@francescocolohan)', what: 'Dataset completo, parte 3a: tabelle calcolate, ripartizione e riepiloghi' },
+            { hash: '2140cdb', date: '27 nov', who: 'Francesco (@francescocolohan)', what: 'Verbali delle 8 assemblee, due testi corretti, guida v1.10 aggiornata' },
+            { hash: '384c4a3', date: '27 nov', who: 'Francesco (@francescocolohan)', what: 'Dataset completo, parte 3b: segnalazioni, etichette e verbali dai testi' }
+          ],
+          links: [
+            { label: 'Apri PR #34 ↗', href: 'https://github.com/lufo-336/under-the-sun/pull/34' },
+            { label: 'Issue #18 ↗', href: 'https://github.com/lufo-336/under-the-sun/issues/18', secondary: true }
+          ]
+        },
+        {
+          id: 'pr33',
+          order: 23,
+          date: '27 nov',
+          pr: 'PR #33',
+          status: 'fatto',
+          statusLabel: 'Unita su main',
+          category: 'unita',
+          author: 'Luca (@lufo-336)',
+          title: 'Mappa: stato al 27 nov (PR #10, #23 e #28 unite; #30, #31 e #32 in revisione)',
+          desc: 'Aggiornamento della mappa web: 5 diagrammi D2, contenuti e SVG ricompilati (+391/−258 righe in 12 file). Prima PR passata dalla CI (3/3 verdi), unita il 27 nov (b01ccd6).',
+          files: [
+            'docs/mappa/d2/ (backend, devops, frontend, generale, sprint1)',
+            'docs/mappa/out/contenuti.js',
+            'docs/mappa/out/svg-bundle.js',
+            'docs/mappa/out/svg/ (5 SVG)'
+          ],
+          commits: [
+            { hash: '8f08be6', date: '27 nov', who: 'Luca (@lufo-336)', what: 'Mappa: stato al 27 nov (PR #10, #23 e #28 unite; #30, #31 e #32 in revisione)' }
+          ],
+          links: [
+            { label: 'Apri PR #33 ↗', href: 'https://github.com/lufo-336/under-the-sun/pull/33' }
+          ]
+        },
+        {
+          id: 'pr32',
+          order: 22,
+          date: '25 → 30 nov',
+          pr: 'PR #32',
+          status: 'fatto',
+          statusLabel: 'Unita su main',
+          category: 'unita',
           author: 'Stefano (@stefanospadaccini-888)',
           title: 'Aggiunge GET /api/me/riepilogo per l\'area socio (US-02)',
-          desc: 'Query del riepilogo annuale, rotta per il socio loggato, 12 test e documentazione su branch backend/me-riepilogo (+181 righe in 6 file).',
+          desc: 'Query del riepilogo annuale, rotta per il socio loggato, 12 test e documentazione su branch backend/me-riepilogo (+181 righe in 6 file). Approvata da Luca (@lufo-336), unita il 30 nov (0a0e019).',
           files: [
             'backend/README.md',
             'backend/src/app.js',
@@ -727,7 +958,8 @@ def rng_socio(socio_id: int) -> np.random.Generator:
             { hash: 'cf0a618', date: '25 nov', who: 'Stefano (@stefanospadaccini-888)', what: 'Aggiunge la query del riepilogo annuale di un socio' },
             { hash: '6cb6eeb', date: '25 nov', who: 'Stefano (@stefanospadaccini-888)', what: 'Aggiunge GET /api/me/riepilogo per il socio loggato (US-02)' },
             { hash: '36bcdcd', date: '25 nov', who: 'Stefano (@stefanospadaccini-888)', what: 'Aggiunge i test di GET /api/me/riepilogo' },
-            { hash: 'a054fd0', date: '25 nov', who: 'Stefano (@stefanospadaccini-888)', what: 'Documenta GET /api/me/riepilogo: anno facoltativo e valori null' }
+            { hash: 'a054fd0', date: '25 nov', who: 'Stefano (@stefanospadaccini-888)', what: 'Documenta GET /api/me/riepilogo: anno facoltativo e valori null' },
+            { hash: 'ef31834', date: '27 nov', who: 'Stefano (@stefanospadaccini-888)', what: 'Merge di main nel branch (conflitto in app.js con la PR #28)' }
           ],
           links: [
             { label: 'Apri PR #32 ↗', href: 'https://github.com/lufo-336/under-the-sun/pull/32' },
@@ -954,12 +1186,12 @@ def rng_socio(socio_id: int) -> np.random.Generator:
           order: 13,
           date: '23 nov',
           pr: 'PR #24',
-          status: 'sprint2',
-          statusLabel: 'Aperta · proposta del team dati',
-          category: 'aperta',
+          status: 'fatto',
+          statusLabel: 'Unita su main',
+          category: 'unita',
           author: 'Giuseppe (@ASTROBLAST25)',
           title: 'Design relazionale del database: riferimenti, storico e indici (proposta)',
-          desc: 'Proposta su branch dati/database-relazionale (+1041 righe in 4 file) di una seconda migrazione con tabelle di riferimento, tabelle storico/interventi, trigger, indici e script di prova SQL/Python.',
+          desc: 'Proposta su branch dati/database-relazionale (+1041 righe in 4 file) di una seconda migrazione con tabelle di riferimento, tabelle storico/interventi, trigger, indici e script di prova SQL/Python. Provata su PostgreSQL 17 (migrazione, rollback, seed, 9 test backend); approvata da Luca (@lufo-336), unita il 27 nov (bcfbc99).',
           files: [
             'db/migrations/20261124090000_design_relazionale.sql',
             'db/prove/prova_design_relazionale.sql',
@@ -968,7 +1200,8 @@ def rng_socio(socio_id: int) -> np.random.Generator:
           ],
           commits: [
             { hash: '1d11dde', date: '23 nov', who: 'Giuseppe (@ASTROBLAST25)', what: 'Aggiunge la migrazione relazionale e le prove dei vincoli' },
-            { hash: '5e27421', date: '23 nov', who: 'Giuseppe (@ASTROBLAST25)', what: 'Documenta il design relazionale del database' }
+            { hash: '5e27421', date: '23 nov', who: 'Giuseppe (@ASTROBLAST25)', what: 'Documenta il design relazionale del database' },
+            { hash: 'e2d2855', date: '27 nov', who: 'Luca (@lufo-336)', what: 'Merge di main nel branch' }
           ],
           links: [
             { label: 'Apri PR #24 ↗', href: 'https://github.com/lufo-336/under-the-sun/pull/24' }
