@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   CartesianGrid,
   Legend,
@@ -16,6 +16,31 @@ import socioService from '../../services/socioService'
 import { formatShortDate } from '../../utils/formatters'
 
 const granularities = ['ora', 'giorno', 'mese']
+const giornoMs = 24 * 60 * 60 * 1000
+
+const dataUtc = (timestamp) => new Date(timestamp).toISOString().slice(0, 10)
+
+function intervalloConsumi(anno, granularita) {
+  if (granularita !== 'ora') {
+    return { da: `${anno}-01-01`, a: `${anno + 1}-01-01`, granularita }
+  }
+
+  const inizioAnno = Date.UTC(anno, 0, 1)
+  const fineAnno = Date.UTC(anno + 1, 0, 1)
+  const oggi = new Date()
+  oggi.setUTCHours(0, 0, 0, 0)
+  const ultimoGiorno = Math.max(
+    inizioAnno,
+    Math.min(oggi.getTime(), fineAnno - giornoMs)
+  )
+  const primoGiorno = Math.max(inizioAnno, ultimoGiorno - 6 * giornoMs)
+
+  return {
+    da: dataUtc(primoGiorno),
+    a: dataUtc(ultimoGiorno + giornoMs),
+    granularita
+  }
+}
 
 const messaggioErrore = (errore) => {
   if (errore?.status === 403) return 'Non hai i permessi per vedere questi dati.'
@@ -27,33 +52,47 @@ export default function SocioDashboardPage() {
   const [granularity, setGranularity] = useState('giorno')
   const [riepilogo, setRiepilogo] = useState(null)
   const [consumi, setConsumi] = useState([])
-  const [riepilogoDemo, setRiepilogoDemo] = useState(false)
-  const [consumiDemo, setConsumiDemo] = useState(false)
-  const [caricamento, setCaricamento] = useState(true)
-  const [errore, setErrore] = useState('')
+  const [caricamentoRiepilogo, setCaricamentoRiepilogo] = useState(true)
+  const [caricamentoConsumi, setCaricamentoConsumi] = useState(true)
+  const [erroreRiepilogo, setErroreRiepilogo] = useState('')
+  const [erroreConsumi, setErroreConsumi] = useState('')
   const [tentativo, setTentativo] = useState(0)
 
   useEffect(() => {
     let attivo = true
-    const da = `${selectedYear}-01-01`
-    const a = `${selectedYear + 1}-01-01`
 
-    Promise.all([
-      socioService.riepilogo(selectedYear),
-      socioService.consumi({ da, a, granularita: granularity })
-    ])
-      .then(([rispostaRiepilogo, rispostaConsumi]) => {
+    socioService.riepilogo(selectedYear)
+      .then((risposta) => {
         if (!attivo) return
-        setRiepilogo(rispostaRiepilogo.dati)
-        setConsumi(rispostaConsumi.dati)
-        setRiepilogoDemo(Boolean(rispostaRiepilogo.demo))
-        setConsumiDemo(Boolean(rispostaConsumi.demo))
-        setCaricamento(false)
+        setRiepilogo(risposta)
       })
       .catch((requestError) => {
         if (!attivo) return
-        setErrore(messaggioErrore(requestError))
-        setCaricamento(false)
+        setErroreRiepilogo(messaggioErrore(requestError))
+      })
+      .finally(() => {
+        if (attivo) setCaricamentoRiepilogo(false)
+      })
+
+    return () => {
+      attivo = false
+    }
+  }, [selectedYear, tentativo])
+
+  useEffect(() => {
+    let attivo = true
+
+    socioService.consumi(intervalloConsumi(selectedYear, granularity))
+      .then((risposta) => {
+        if (!attivo) return
+        setConsumi(risposta)
+      })
+      .catch((requestError) => {
+        if (!attivo) return
+        setErroreConsumi(messaggioErrore(requestError))
+      })
+      .finally(() => {
+        if (attivo) setCaricamentoConsumi(false)
       })
 
     return () => {
@@ -62,31 +101,29 @@ export default function SocioDashboardPage() {
   }, [selectedYear, granularity, tentativo])
 
   const ricarica = () => {
-    setCaricamento(true)
-    setErrore('')
+    setCaricamentoRiepilogo(true)
+    setCaricamentoConsumi(true)
+    setErroreRiepilogo('')
+    setErroreConsumi('')
     setTentativo((corrente) => corrente + 1)
   }
 
   const cambiaAnno = (anno) => {
-    setCaricamento(true)
-    setErrore('')
+    setCaricamentoRiepilogo(true)
+    setCaricamentoConsumi(true)
+    setErroreRiepilogo('')
+    setErroreConsumi('')
     setSelectedYear(anno)
   }
 
   const cambiaGranularita = (valore) => {
     if (valore === granularity) return
-    setCaricamento(true)
-    setErrore('')
+    setCaricamentoConsumi(true)
+    setErroreConsumi('')
     setGranularity(valore)
   }
 
-  // Con i dati veri la granularità la calcola il backend; sui mock, che sono
-  // una serie giornaliera, la ricampioniamo per far vedere le tre viste.
-  const chartData = useMemo(() => {
-    if (!consumiDemo) return consumi
-    const ratio = granularity === 'ora' ? 1 : granularity === 'giorno' ? 2 : 4
-    return consumi.filter((_, index) => index % ratio === 0)
-  }, [consumi, consumiDemo, granularity])
+  const chartData = consumi
 
   const kpis = riepilogo
     ? [
@@ -105,7 +142,7 @@ export default function SocioDashboardPage() {
           <select
             value={selectedYear}
             onChange={(event) => cambiaAnno(Number(event.target.value))}
-            disabled={caricamento}
+            disabled={caricamentoRiepilogo}
             className="h-10 rounded-xl border border-input bg-card px-3 text-sm text-foreground disabled:opacity-60"
           >
             <option value={2026}>2026</option>
@@ -114,15 +151,9 @@ export default function SocioDashboardPage() {
         </label>
       </div>
 
-      {riepilogoDemo && !caricamento && !errore && (
-        <p role="status" className="rounded-xl bg-accent-soft px-3 py-2 text-sm font-semibold text-accent-strong">
-          Dati di esempio: il backend non espone ancora gli endpoint dell'area socio.
-        </p>
-      )}
-
-      {errore && (
+      {erroreRiepilogo && (
         <div className="rounded-2xl border border-border bg-card p-6 shadow-soft">
-          <p role="alert" className="rounded-xl bg-destructive-soft px-3 py-2 text-sm font-semibold text-destructive-foreground">{errore}</p>
+          <p role="alert" className="rounded-xl bg-destructive-soft px-3 py-2 text-sm font-semibold text-destructive-foreground">{erroreRiepilogo}</p>
           <button
             type="button"
             onClick={ricarica}
@@ -133,13 +164,13 @@ export default function SocioDashboardPage() {
         </div>
       )}
 
-      {caricamento && (
+      {caricamentoRiepilogo && (
         <div role="status" className="rounded-2xl border border-border bg-card p-6 text-sm text-muted-foreground shadow-soft">
           Caricamento dati…
         </div>
       )}
 
-      {!caricamento && !errore && riepilogo && (
+      {!caricamentoRiepilogo && !erroreRiepilogo && riepilogo && (
         <>
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {kpis.map((item) => <KpiCard key={item.label} {...item} />)}
@@ -150,9 +181,6 @@ export default function SocioDashboardPage() {
             title="Consumo reale vs previsto"
             action={
               <div className="flex flex-wrap items-center justify-end gap-2">
-                {consumiDemo && (
-                  <span className="rounded-full bg-muted px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Dati di esempio</span>
-                )}
                 <div className="flex rounded-full bg-muted p-1">
                   {granularities.map((value) => (
                     <button
@@ -168,27 +196,46 @@ export default function SocioDashboardPage() {
               </div>
             }
           >
-            {chartData.length === 0 && (
+            {caricamentoConsumi && (
+              <p role="status" className="text-sm text-muted-foreground">Aggiornamento dei consumi…</p>
+            )}
+
+            {erroreConsumi && (
+              <div className="mb-4 rounded-xl border border-border p-4">
+                <p role="alert" className="text-sm font-semibold text-destructive-foreground">{erroreConsumi}</p>
+                <button
+                  type="button"
+                  onClick={ricarica}
+                  className="mt-3 h-9 rounded-lg bg-secondary px-3 text-sm font-semibold text-secondary-foreground transition hover:bg-secondary/80"
+                >
+                  Riprova
+                </button>
+              </div>
+            )}
+
+            {!caricamentoConsumi && !erroreConsumi && chartData.length === 0 && (
               <p className="text-sm text-muted-foreground">Nessun consumo disponibile per questo periodo.</p>
             )}
 
-            <div className="-ml-2 h-[320px] w-full">
-              <ResponsiveContainer>
-                <LineChart data={chartData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
-                  <CartesianGrid stroke="var(--border)" strokeDasharray="4 4" vertical={false} />
-                  <XAxis dataKey="ts" tickFormatter={formatShortDate} tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }} axisLine={false} tickLine={false} minTickGap={20} />
-                  <YAxis tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }} axisLine={false} tickLine={false} width={48} />
-                  <Tooltip
-                    formatter={(value, name) => [`${value} kWh`, name === 'kwh' ? 'Reale' : 'Previsto']}
-                    labelFormatter={formatShortDate}
-                    contentStyle={{ border: '1px solid var(--border)', borderRadius: 12, boxShadow: 'var(--shadow-soft)' }}
-                  />
-                  <Legend wrapperStyle={{ fontSize: 12 }} />
-                  <Line type="monotone" dataKey="kwh" stroke="var(--chart-1)" strokeWidth={2.5} dot={false} name="kWh reali" />
-                  <Line type="monotone" dataKey="kwh_previsti" stroke="var(--chart-2)" strokeWidth={2.5} dot={false} name="kWh previsti" />
-                </LineChart>
-              </ResponsiveContainer>
-            </div>
+            {!caricamentoConsumi && !erroreConsumi && chartData.length > 0 && (
+              <div className="-ml-2 h-[320px] w-full">
+                <ResponsiveContainer>
+                  <LineChart data={chartData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+                    <CartesianGrid stroke="var(--border)" strokeDasharray="4 4" vertical={false} />
+                    <XAxis dataKey="ts" tickFormatter={formatShortDate} tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }} axisLine={false} tickLine={false} minTickGap={20} />
+                    <YAxis tick={{ fontSize: 11, fill: 'var(--muted-foreground)' }} axisLine={false} tickLine={false} width={48} />
+                    <Tooltip
+                      formatter={(value, name) => [`${value} kWh`, name === 'kwh' ? 'Reale' : 'Previsto']}
+                      labelFormatter={formatShortDate}
+                      contentStyle={{ border: '1px solid var(--border)', borderRadius: 12, boxShadow: 'var(--shadow-soft)' }}
+                    />
+                    <Legend wrapperStyle={{ fontSize: 12 }} />
+                    <Line type="monotone" dataKey="kwh" stroke="var(--chart-1)" strokeWidth={2.5} dot={false} name="kWh reali" />
+                    <Line type="monotone" dataKey="kwh_previsti" stroke="var(--chart-2)" strokeWidth={2.5} dot={false} name="kWh previsti" />
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+            )}
           </Panel>
         </>
       )}
