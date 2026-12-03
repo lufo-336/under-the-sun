@@ -71,6 +71,9 @@ export function creaLlm(configLlm, { fetch = globalThis.fetch } = {}) {
       if (json) {
         corpo.response_format = { type: 'json_object' };
       }
+      if (configLlm.ragionamento) {
+        corpo.reasoning_effort = configLlm.ragionamento;
+      }
 
       const timeout = timeoutMs ?? configLlm.timeoutMs;
       const opzioni = {
