@@ -11,6 +11,7 @@
     "start": "node src/server.js",
     "dev": "node --env-file-if-exists=../.env --watch src/server.js",
     "crea-utenti": "node --env-file-if-exists=../.env scripts/crea-utenti-prova.js",
+    "classifica": "node --env-file-if-exists=../.env scripts/classifica-segnalazioni.js",
     "test": "node --test test/*.test.js"
   },
   "dependencies": {

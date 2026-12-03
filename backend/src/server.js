@@ -1,10 +1,12 @@
 import { creaApp } from './app.js';
 import { leggiConfig } from './config.js';
 import { creaDb } from './db.js';
+import { creaLlm } from './servizi/llm/client.js';
 
 const config = leggiConfig();
 const db = creaDb(config.databaseUrl);
-const app = creaApp({ db, config });
+const llm = creaLlm(config.llm);
+const app = creaApp({ db, config, llm });
 
 const server = app.listen(config.porta, () => {
   console.log(`Backend UnderTheSun su http://localhost:${config.porta}/api`);
