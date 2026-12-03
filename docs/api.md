@@ -65,6 +65,7 @@
 }
 ```
 > I valori numerici sono di forma, non realistici (CO2 a 0 finché il team dati non fissa il fattore ISPRA).
+> `anno` è facoltativo (default: l'anno in corso) e deve essere tra 2000 e 2100, altrimenti 400. Mesi in UTC. `kwh_consumati` conta solo le ore da `data_adesione` del socio in poi (il mese di adesione è parziale, i mesi precedenti non compaiono). Un mese compare se ha consumi o ripartizione; `kwh_condivisi`, `incentivo_eur` e `co2_evitata_kg` sono `null` nei mesi che il batch non ha ancora calcolato (e nei totali, se nessun mese è calcolato).
 
 ```jsonc
 // GET /api/me/consumi?da=2026-03-01&a=2026-03-02&granularita=ora → 200
@@ -74,6 +75,7 @@
 ]
 ```
 > `kwh_previsti` viene da `previsione_consumo` ed è `null` dove il batch non ha ancora calcolato la previsione.
+> `da` e `a` sono obbligatori (`AAAA-MM-GG`, mezzanotte UTC, `a` esclusa). `granularita` è `ora`, `giorno` o `mese` (default `giorno`); intervallo massimo 31 giorni con `ora`, 731 con `giorno` e `mese`, altrimenti 400. `ts` è l'inizio dell'ora, del giorno o del mese in UTC; con `mese` e un `da` a metà mese il primo mese è parziale. Contano solo le ore da `data_adesione` in poi, come nel riepilogo. Un periodo compare se ha consumi o previsioni: `kwh` è `null` dove c'è solo la previsione (ore future). Valori arrotondati a 2 decimali.
 
 ```jsonc
 // POST /api/me/simulazione
@@ -102,7 +104,20 @@
   "categoria": "informazioni", "urgenza": "bassa", "stato": "aperta", "impianto_id": null
 }
 ```
-> Se l'LLM non risponde: 201 comunque, con `categoria` e `urgenza` a `null` (riclassificazione successiva).
+> - `testo` è obbligatorio: dopo aver tolto gli spazi ai bordi (`trim`) deve avere da 1 a 2000 caratteri, altrimenti 400.
+> - `impianto_id` è facoltativo: se presente deve essere un intero positivo che corrisponde a un impianto esistente. Stringa, decimale, 0, negativo o impianto inesistente → 400 (mai 500). Se il socio non lo indica, il valore proposto dall'LLM (se c'è) finisce in `impianto_id`; se lo indica, resta il suo.
+> - Se l'LLM non risponde, è lento (oltre 5 s) o risponde in modo non valido: 201 comunque, con `categoria` e `urgenza` a `null` (riclassificazione successiva con `npm run classifica`).
+> - Le risposte al socio non contengono mai le colonne `*_llm` (`categoria_llm`, `urgenza_llm`, `impianto_id_llm`).
+>
+> ```jsonc
+> // GET /api/me/segnalazioni → 200 (solo le mie, dalla più recente)
+> [
+>   { "id": 318, "ts": "2026-11-06T15:02:11Z", "canale": "portale",
+>     "testo": "Da ieri l'app non mostra più i consumi di marzo",
+>     "categoria": "informazioni", "urgenza": "bassa", "stato": "aperta", "impianto_id": null }
+> ]
+> ```
+> `GET` è ordinato dalla più recente alla meno recente. **`categoria` e `urgenza` a `null` = in attesa di classificazione** (non è un errore: l'interfaccia mostra «In attesa di classificazione»). Vedi [llm.md](llm.md).
 
 ### Impianti e anomalie (operatore, admin)
 

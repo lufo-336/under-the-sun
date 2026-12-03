@@ -10,6 +10,7 @@ RUN npm ci --omit=dev
 
 COPY src ./src
 COPY scripts ./scripts
+COPY prompts ./prompts
 
 USER node
 EXPOSE 3000

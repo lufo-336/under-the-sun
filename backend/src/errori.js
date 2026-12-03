@@ -33,6 +33,12 @@ export function gestoreErrori(err, req, res, next) {
       .status(400)
       .json({ errore: { codice: 'DATI_NON_VALIDI', messaggio: 'Il corpo non è JSON valido' } });
   }
+  // Corpo più grande del limite di express.json
+  if (err.type === 'entity.too.large') {
+    return res
+      .status(413)
+      .json({ errore: { codice: 'DATI_NON_VALIDI', messaggio: 'Il corpo della richiesta è troppo grande' } });
+  }
   console.error(err);
   res.status(500).json({ errore: { codice: 'ERRORE_INTERNO', messaggio: 'Errore interno del server' } });
 }
