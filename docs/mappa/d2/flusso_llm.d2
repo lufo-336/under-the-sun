@@ -1,29 +1,37 @@
-# Sequenza di una segnalazione: chiamata LLM + fallback 201
+# Sequenza di una segnalazione: salvataggio subito, classificazione LLM in sottofondo
+# Stato al 3 dic: modulo LLM e endpoint su main (PR #35); sottofondo e Gemini in revisione (PR #38)
 ...@tema
 
 shape: sequence_diagram
 
 socio: "Socio" {style.fill: "#1E293B"; style.stroke: "#94A3B8"}
 fe: "Frontend (#17)\nsegnalazioni" {style.fill: "#0C2538"; style.stroke: "#38BDF8"}
-be: "Backend (#16)\n/api/me/segnalazioni" {style.fill: "#2A1F0A"; style.stroke: "#FBBF24"}
-llm: "LLM\n(piano gratuito)" {style.fill: "#2A160B"; style.stroke: "#FB923C"}
-pg: "PostgreSQL\nsegnalazione (su main)" {style.fill: "#0E2A1E"; style.stroke: "#34D399"}
+be: "Backend\n/api/me/segnalazioni" {style.fill: "#0E2A1E"; style.stroke: "#34D399"}
+llm: "LLM · Gemini\n(piano gratuito)" {style.fill: "#2A160B"; style.stroke: "#FB923C"}
+pg: "PostgreSQL\nsegnalazione" {style.fill: "#0E2A1E"; style.stroke: "#34D399"}
 op: "Operatore" {style.fill: "#1E293B"; style.stroke: "#94A3B8"}
 td: "Team dati" {style.fill: "#1E293B"; style.stroke: "#94A3B8"}
 
 socio -> fe: "scrive solo il testo" {class: f-sprint1}
 fe -> be: "POST { testo } + JWT" {class: f-sprint1}
-be -> llm: "testo, categorie, urgenze, impianti" {class: f-sprint1}
+be -> pg: "INSERT senza classificazione" {class: f-revisione}
+be -> fe: "201 subito · categoria null" {class: f-revisione}
+fe -> socio: "'In attesa di classificazione'" {class: f-sprint1}
 
-risponde: "Caso 1 · l'LLM risponde" {
-  llm -> be: "categoria, urgenza, impianto" {class: f-sprint1}
-  be -> pg: "INSERT *_llm + valori in uso" {class: f-sprint1}
-}
-giu: "Caso 2 · timeout, errore o quota finita" {
-  be -> pg: "INSERT con valori NULL" {class: f-sprint1}
+sottofondo: "In sottofondo (PR #38)" {
+  be -> llm: "testo mascherato, comune, categorie, urgenze, impianti" {class: f-fatto}
+  risponde: "Caso 1 · risposta valida (0,7–18 s)" {
+    llm -> be: "categoria, urgenza, impianto" {class: f-fatto}
+    be -> pg: "UPDATE solo dei campi vuoti · niente storico" {class: f-revisione}
+  }
+  giu: "Caso 2 · oltre 20 s, errore o quota finita" {
+    be -> be: "la riga resta senza classificazione" {class: f-neutra}
+  }
 }
 
-be -> fe: "201 Created (sempre)" {class: f-sprint1}
-fe -> socio: "storico · 'Da classificare'" {class: f-sprint1}
+recupero: "npm run classifica (PR #35, su main)" {
+  be -> pg: "stesso UPDATE per le righe rimaste" {class: f-fatto}
+}
+
 op -> pg: "Sprint 2 · PATCH corregge" {class: f-sprint2}
 td -> pg: "Sprint 2 · accuratezza (US-12)" {class: f-sprint2}
