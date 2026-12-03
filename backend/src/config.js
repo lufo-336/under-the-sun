@@ -55,7 +55,7 @@ function leggiConfigLlm(env) {
     baseUrl: testoO(env.LLM_BASE_URL, 'https://generativelanguage.googleapis.com/v1beta/openai').replace(/\/+$/, ''),
     apiKey,
     modello: testoO(env.LLM_MODEL, 'gemini-3.5-flash-lite'),
-    timeoutMs: numeroPositivo(env, 'LLM_TIMEOUT_MS', 5000),
+    timeoutMs: numeroPositivo(env, 'LLM_TIMEOUT_MS', 20000),
     batchTimeoutMs: numeroPositivo(env, 'LLM_BATCH_TIMEOUT_MS', 20000),
     batchPausaMs: numeroPositivo(env, 'LLM_BATCH_PAUSA_MS', 1200),
     ragionamento,

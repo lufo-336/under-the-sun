@@ -171,7 +171,7 @@ test('config: default finto senza variabili LLM, errori su configurazioni invali
     baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
     apiKey: '',
     modello: 'gemini-3.5-flash-lite',
-    timeoutMs: 5000,
+    timeoutMs: 20000,
     batchTimeoutMs: 20000,
     batchPausaMs: 1200,
     ragionamento: '',
@@ -185,7 +185,7 @@ test('config: default finto senza variabili LLM, errori su configurazioni invali
     LLM_BATCH_PAUSA_MS: '',
   });
   assert.equal(cfgVuoti.llm.provider, 'finto');
-  assert.equal(cfgVuoti.llm.timeoutMs, 5000);
+  assert.equal(cfgVuoti.llm.timeoutMs, 20000);
   assert.equal(cfgVuoti.llm.batchTimeoutMs, 20000);
   assert.equal(cfgVuoti.llm.batchPausaMs, 1200);
 

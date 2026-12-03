@@ -23,6 +23,18 @@ Il caso d'uso **non lancia mai** eccezioni verso chi lo chiama: se qualcosa va s
 - `impianto_id` non valido o fuori elenco diventa `null` da solo, senza invalidare il resto;
 - recinti markdown, JSON rotto, risposte che non sono un oggetto: scartati, mai un errore verso il socio.
 
+### Quando si classifica
+
+Il `POST /api/me/segnalazioni` **salva e risponde subito** (201 con `categoria`, `urgenza` a `null`). La classificazione parte dopo, in sottofondo, e scrive con un `UPDATE` che:
+
+- riempie le colonne `*_llm` solo se sono ancora tutte nulle (si scrivono una volta sola);
+- riempie `categoria`, `urgenza` e `impianto_id` solo se sono ancora vuote (`COALESCE`): l'impianto indicato dal socio e le correzioni dell'operatore arrivate nel frattempo restano;
+- non lascia righe nello storico: la prima classificazione automatica non è una modifica fatta da una persona (migrazione `20261130090000_storico_ignora_classificazione`).
+
+È lo stesso `UPDATE` di `npm run classifica` (`salvaClassificazione()` in `servizi/segnalazioni.js`). Se l'LLM fallisce, o il server si ferma prima della risposta (allo spegnimento aspetta al massimo 5 s), la riga resta senza classificazione e la recupera `npm run classifica`. Perché così: sul piano gratuito di Gemini una risposta può arrivare in meno di 1 s come in oltre 15 s, e il socio non deve aspettarla.
+
+Nei log: `Segnalazione <id>: classificata (<ms> ms)`, `non classificata (<errore>, <ms> ms)` o `classificazione non salvata (<errore del db>)`. Mai il testo.
+
 ## 2. Le 8 variabili (`.env`)
 
 | Variabile | Default in `.env.example` | Note |
@@ -31,10 +43,10 @@ Il caso d'uso **non lancia mai** eccezioni verso chi lo chiama: se qualcosa va s
 | `LLM_BASE_URL` | `https://generativelanguage.googleapis.com/v1beta/openai` | senza `/chat/completions` in fondo |
 | `LLM_MODEL` | `gemini-3.5-flash-lite` | `gemini-2.5-flash-lite` non è più disponibile per i nuovi account |
 | `LLM_API_KEY` | vuota | obbligatoria **solo** con `LLM_PROVIDER=openai`; con `finto` il server parte senza. Mai nei log né nelle risposte |
-| `LLM_TIMEOUT_MS` | `5000` | tempo massimo al `POST /api/me/segnalazioni` |
+| `LLM_TIMEOUT_MS` | `20000` | tempo massimo della classificazione in sottofondo dopo il `POST /api/me/segnalazioni`: il socio non la aspetta |
 | `LLM_BATCH_TIMEOUT_MS` | `20000` | tempo massimo per riga nel comando di recupero |
 | `LLM_BATCH_PAUSA_MS` | `1200` | pausa tra due righe del recupero (limiti del piano gratuito) |
-| `LLM_REASONING_EFFORT` | `minimal` | mandato come `reasoning_effort` solo se valorizzato. Gemini 3 ragiona sempre: con il valore predefinito una risposta può superare i 5 s, con `minimal` arriva in circa 1 s. Vuoto per i fornitori che non lo conoscono |
+| `LLM_REASONING_EFFORT` | `minimal` | mandato come `reasoning_effort` solo se valorizzato. Gemini 3 ragiona sempre: con `minimal` risponde più in fretta (sul piano gratuito i tempi vanno comunque da meno di 1 s a oltre 15 s). Vuoto per i fornitori che non lo conoscono |
 
 Un valore non valido (provider sconosciuto, tempo ≤ 0, livello di ragionamento fuori elenco) ferma il server all'avvio con un messaggio chiaro. Dopo aver cambiato il `.env`: `docker compose up -d --build backend`.
 
