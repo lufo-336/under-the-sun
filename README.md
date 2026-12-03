@@ -68,10 +68,17 @@ cp .env.example .env             # una volta sola
 docker compose up -d --build     # Postgres + schema (localhost:5433) + backend (localhost:3000)
 docker compose run --rm seed     # carica i CSV di data/esempi
 docker compose exec backend npm run crea-utenti   # account di prova
+docker compose exec backend npm run classifica -- --prova   # classifica con l'LLM le segnalazioni senza classificazione, senza scrivere
 docker compose down -v           # ripartire da zero (cancella i dati)
 ```
 
 Account di prova ed endpoint pronti: [backend/README.md](backend/README.md).
+
+### LLM (classificazione delle segnalazioni)
+
+Il `.env.example` ha `LLM_PROVIDER=finto`: risposte deterministiche, senza rete e senza chiave (test, CI, demo offline). Per usare Mistral metti nel `.env` `LLM_PROVIDER=openai` e la chiave in `LLM_API_KEY` (gratuita da console.mistral.ai; **disattiva l'uso dei dati per l'addestramento** e non committare mai il `.env`), poi `docker compose up -d --build backend`.
+
+`npm run classifica -- [--prova] [--limite N] [--id N]` classifica le segnalazioni rimaste senza classificazione; con `--prova` stampa senza scrivere. **Sul database con le 282 segnalazioni del dataset usa sempre `--prova`**: le colonne `*_llm` si scrivono una volta sola. Dettagli, variabili e prompt: [docs/llm.md](docs/llm.md).
 
 Lo schema sta in `db/migrations/`, il caricamento in `db/seed/carica.sql`. I CSV devono avere le intestazioni uguali alle colonne della tabella, nello stesso ordine: se no il caricamento si ferma e non carica niente. Su un database già popolato `seed` si ferma senza scrivere nulla (chiavi duplicate): per ricaricare i CSV da zero lancia prima `docker compose down -v`.
 

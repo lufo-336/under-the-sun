@@ -60,6 +60,9 @@ curl http://localhost:3000/api/impianti -H "Authorization: Bearer <token>"
 | POST | `/api/auth/login` | pubblico | `{ email, password }` → `{ token, utente }`; 401 `CREDENZIALI_ERRATE` |
 | GET | `/api/auth/me` | tutti i loggati | utente corrente |
 | GET | `/api/impianti` | operatore, admin | elenco con `anomalie_aperte`; il socio riceve 403 |
+| GET | `/api/me/riepilogo?anno=` | socio | totali e mesi dell'anno; `null` dove il batch non ha ancora calcolato la ripartizione |
+| GET | `/api/me/segnalazioni` | socio | solo le proprie, dalla più recente; mai le colonne `*_llm`; `categoria`/`urgenza` `null` = in attesa di classificazione |
+| POST | `/api/me/segnalazioni` | socio | `{ testo, impianto_id? }`: 201 con la segnalazione classificata dall'LLM (max `LLM_TIMEOUT_MS`); se l'LLM fallisce si salva lo stesso con `null`; 400 se `testo` (1–2000 caratteri dopo `trim`) o `impianto_id` non sono validi |
 
 ## Struttura
 
@@ -72,8 +75,11 @@ src/
   auth.js          token JWT, middleware autentica e richiediRuolo
   errori.js        errori nel formato del contratto { errore: { codice, messaggio } }
   routes/          un file per gruppo di endpoint
+  servizi/llm/     trasporto LLM (client.js, finto.js) e caso d'uso classifica.js: vedi docs/llm.md
+prompts/           prompt dell'LLM (.txt), modificabile dal team dati
 scripts/
   crea-utenti-prova.js
+  classifica-segnalazioni.js   npm run classifica -- [--prova] [--limite N] [--id N]
 test/              test con database finto: npm test (non serve Postgres)
 ```
 
@@ -95,3 +101,12 @@ Con Express 5 gli errori lanciati nelle funzioni `async` arrivano da soli al ges
 | `JWT_SCADENZA` | no | `8h` | durata del login |
 | `PORT` | no | `3000` | porta del server |
 | `PASSWORD_PROVA` | solo per `crea-utenti` | | password degli account di prova |
+| `LLM_PROVIDER` | no | `finto` | `finto` (deterministico, senza rete) oppure `openai` (API in formato chat completions, es. Mistral) |
+| `LLM_BASE_URL` | no | `https://api.mistral.ai/v1` | indirizzo base dell'API LLM |
+| `LLM_MODEL` | no | `mistral-small-latest` | modello da usare |
+| `LLM_API_KEY` | solo con `LLM_PROVIDER=openai` | | chiave dell'API; mai nei log, mai nel repo |
+| `LLM_TIMEOUT_MS` | no | `5000` | tempo massimo della chiamata LLM al `POST /api/me/segnalazioni` |
+| `LLM_BATCH_TIMEOUT_MS` | no | `20000` | tempo massimo per riga in `npm run classifica` |
+| `LLM_BATCH_PAUSA_MS` | no | `1200` | pausa tra due righe in `npm run classifica` |
+
+Se `LLM_PROVIDER=openai` senza chiave, o con un provider o un tempo non validi, il server non parte. Dettagli sull'LLM: [docs/llm.md](../docs/llm.md).
