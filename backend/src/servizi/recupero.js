@@ -7,18 +7,10 @@
 
 import { LlmLimite } from './llm/client.js';
 import { classificaSegnalazione } from './llm/classifica.js';
-import { leggiContesto } from './segnalazioni.js';
+import { leggiContesto, salvaClassificazione } from './segnalazioni.js';
 
 const SQL_LOCK = `SELECT pg_try_advisory_lock(hashtext('uts_classifica_segnalazioni')) AS ottenuto`;
 const SQL_UNLOCK = `SELECT pg_advisory_unlock(hashtext('uts_classifica_segnalazioni'))`;
-
-const SQL_AGGIORNA = `
-  UPDATE segnalazione
-  SET categoria_llm = $2, urgenza_llm = $3, impianto_id_llm = $4,
-      categoria   = COALESCE(categoria, $2),
-      urgenza     = COALESCE(urgenza, $3),
-      impianto_id = COALESCE(impianto_id, $4)
-  WHERE id = $1 AND categoria_llm IS NULL AND urgenza_llm IS NULL AND impianto_id_llm IS NULL`;
 
 // Attesa se l'LLM non indica Retry-After; attesa massima accettata (oltre, la riga
 // resta non classificata invece di bloccare il recupero); nuovi tentativi per riga a
@@ -141,13 +133,9 @@ export async function classificaArretrate({
         continue;
       }
 
-      const esito = await db.query(SQL_AGGIORNA, [
-        riga.id,
-        classificazione.categoria,
-        classificazione.urgenza,
-        classificazione.impianto_id,
-      ]);
-      if (esito?.rowCount === 0) {
+      // Stesso UPDATE della classificazione in sottofondo del POST.
+      const scritte = await salvaClassificazione(db, riga.id, classificazione);
+      if (scritte === 0) {
         // Qualcun altro l'ha classificata nel frattempo: la riga non si tocca.
         log(`Segnalazione ${riga.id}: già classificata da altri, saltata`);
         continue;

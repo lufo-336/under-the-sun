@@ -28,6 +28,10 @@ function numeroPositivo(env, nome, predefinito) {
   return numero;
 }
 
+// Livello di ragionamento per i modelli che lo prevedono (Gemini 3: non si spegne, ma
+// con 'minimal' risponde in circa 1 s invece di 3-4). Vuoto: il parametro non si manda.
+const RAGIONAMENTO_AMMESSO = ['none', 'minimal', 'low', 'medium', 'high'];
+
 function leggiConfigLlm(env) {
   const provider = testoO(env.LLM_PROVIDER, 'finto');
   if (provider !== 'finto' && provider !== 'openai') {
@@ -39,14 +43,22 @@ function leggiConfigLlm(env) {
     throw new Error("Manca LLM_API_KEY: obbligatoria quando LLM_PROVIDER è 'openai'");
   }
 
+  const ragionamento = testoO(env.LLM_REASONING_EFFORT, '');
+  if (ragionamento && !RAGIONAMENTO_AMMESSO.includes(ragionamento)) {
+    throw new Error(
+      `LLM_REASONING_EFFORT non valido (${ragionamento}): ammessi ${RAGIONAMENTO_AMMESSO.join(', ')} o vuoto`,
+    );
+  }
+
   return {
     provider,
-    baseUrl: testoO(env.LLM_BASE_URL, 'https://api.mistral.ai/v1').replace(/\/+$/, ''),
+    baseUrl: testoO(env.LLM_BASE_URL, 'https://generativelanguage.googleapis.com/v1beta/openai').replace(/\/+$/, ''),
     apiKey,
-    modello: testoO(env.LLM_MODEL, 'mistral-small-latest'),
-    timeoutMs: numeroPositivo(env, 'LLM_TIMEOUT_MS', 5000),
+    modello: testoO(env.LLM_MODEL, 'gemini-3.5-flash-lite'),
+    timeoutMs: numeroPositivo(env, 'LLM_TIMEOUT_MS', 20000),
     batchTimeoutMs: numeroPositivo(env, 'LLM_BATCH_TIMEOUT_MS', 20000),
     batchPausaMs: numeroPositivo(env, 'LLM_BATCH_PAUSA_MS', 1200),
+    ragionamento,
   };
 }
 

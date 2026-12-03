@@ -101,12 +101,13 @@
 {
   "id": 318, "ts": "2026-11-06T15:02:11Z", "canale": "portale",
   "testo": "Da ieri l'app non mostra più i consumi di marzo",
-  "categoria": "informazioni", "urgenza": "bassa", "stato": "aperta", "impianto_id": null
+  "categoria": null, "urgenza": null, "stato": "aperta", "impianto_id": null
 }
 ```
+> - **Il 201 arriva subito, senza classificazione**: `categoria` e `urgenza` sono sempre `null` nella risposta. L'LLM classifica in sottofondo (di solito in pochi secondi) e il risultato si vede col `GET`. L'interfaccia mostra «Segnalazione registrata» e il badge «In attesa di classificazione».
 > - `testo` è obbligatorio: dopo aver tolto gli spazi ai bordi (`trim`) deve avere da 1 a 2000 caratteri, altrimenti 400.
-> - `impianto_id` è facoltativo: se presente deve essere un intero positivo che corrisponde a un impianto esistente. Stringa, decimale, 0, negativo o impianto inesistente → 400 (mai 500). Se il socio non lo indica, il valore proposto dall'LLM (se c'è) finisce in `impianto_id`; se lo indica, resta il suo.
-> - Se l'LLM non risponde, è lento (oltre 5 s) o risponde in modo non valido: 201 comunque, con `categoria` e `urgenza` a `null` (riclassificazione successiva con `npm run classifica`).
+> - `impianto_id` è facoltativo: se presente deve essere un intero positivo che corrisponde a un impianto esistente. Stringa, decimale, 0, negativo o impianto inesistente → 400 (mai 500). Se il socio non lo indica, il valore proposto dall'LLM (se c'è) finisce in `impianto_id` quando arriva la classificazione; se lo indica, resta il suo.
+> - Se l'LLM non risponde, è troppo lento (oltre 20 s) o risponde in modo non valido, la segnalazione resta con `categoria` e `urgenza` a `null` (riclassificazione successiva con `npm run classifica`). Il `POST` non ne risente.
 > - Le risposte al socio non contengono mai le colonne `*_llm` (`categoria_llm`, `urgenza_llm`, `impianto_id_llm`).
 >
 > ```jsonc

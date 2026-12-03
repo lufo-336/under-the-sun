@@ -13,7 +13,7 @@ Il codice sta in `backend/src/servizi/llm/`.
 
 Fornitori del trasporto:
 
-- `openai`: qualsiasi API in formato *chat completions* di OpenAI (Mistral per la demo; vanno bene anche Ollama e llama.cpp). `temperature: 0`, timeout con `AbortSignal.timeout`, nessuna libreria: solo `fetch`. Errori tipizzati: `LlmTimeout`, `LlmLimite` (429, con l'attesa di `Retry-After` se c'è), `LlmErrore` (tutto il resto).
+- `openai`: qualsiasi API in formato *chat completions* di OpenAI (Gemini per la demo; vanno bene anche Mistral, Ollama e llama.cpp). `temperature: 0`, timeout con `AbortSignal.timeout`, nessuna libreria: solo `fetch`. Errori tipizzati: `LlmTimeout`, `LlmLimite` (429, con l'attesa di `Retry-After` se c'è), `LlmErrore` (tutto il resto).
 - `finto`: vedi §3.
 
 Il caso d'uso **non lancia mai** eccezioni verso chi lo chiama: se qualcosa va storto restituisce `{ classificazione: null, errore }` (`timeout`, `limite`, `errore_llm`, `risposta_non_valida`). Regole di validazione:
@@ -23,19 +23,32 @@ Il caso d'uso **non lancia mai** eccezioni verso chi lo chiama: se qualcosa va s
 - `impianto_id` non valido o fuori elenco diventa `null` da solo, senza invalidare il resto;
 - recinti markdown, JSON rotto, risposte che non sono un oggetto: scartati, mai un errore verso il socio.
 
-## 2. Le 7 variabili (`.env`)
+### Quando si classifica
+
+Il `POST /api/me/segnalazioni` **salva e risponde subito** (201 con `categoria`, `urgenza` a `null`). La classificazione parte dopo, in sottofondo, e scrive con un `UPDATE` che:
+
+- riempie le colonne `*_llm` solo se sono ancora tutte nulle (si scrivono una volta sola);
+- riempie `categoria`, `urgenza` e `impianto_id` solo se sono ancora vuote (`COALESCE`): l'impianto indicato dal socio e le correzioni dell'operatore arrivate nel frattempo restano;
+- non lascia righe nello storico: la prima classificazione automatica non è una modifica fatta da una persona (migrazione `20261130090000_storico_ignora_classificazione`).
+
+È lo stesso `UPDATE` di `npm run classifica` (`salvaClassificazione()` in `servizi/segnalazioni.js`). Se l'LLM fallisce, o il server si ferma prima della risposta (allo spegnimento aspetta al massimo 5 s), la riga resta senza classificazione e la recupera `npm run classifica`. Perché così: sul piano gratuito di Gemini una risposta può arrivare in meno di 1 s come in oltre 15 s, e il socio non deve aspettarla.
+
+Nei log: `Segnalazione <id>: classificata (<ms> ms)`, `non classificata (<errore>, <ms> ms)` o `classificazione non salvata (<errore del db>)`. Mai il testo.
+
+## 2. Le 8 variabili (`.env`)
 
 | Variabile | Default in `.env.example` | Note |
 |---|---|---|
 | `LLM_PROVIDER` | `finto` | `finto` oppure `openai` |
-| `LLM_BASE_URL` | `https://api.mistral.ai/v1` | senza `/chat/completions` in fondo |
-| `LLM_MODEL` | `mistral-small-latest` | |
+| `LLM_BASE_URL` | `https://generativelanguage.googleapis.com/v1beta/openai` | senza `/chat/completions` in fondo |
+| `LLM_MODEL` | `gemini-3.5-flash-lite` | `gemini-2.5-flash-lite` non è più disponibile per i nuovi account |
 | `LLM_API_KEY` | vuota | obbligatoria **solo** con `LLM_PROVIDER=openai`; con `finto` il server parte senza. Mai nei log né nelle risposte |
-| `LLM_TIMEOUT_MS` | `5000` | tempo massimo al `POST /api/me/segnalazioni` |
+| `LLM_TIMEOUT_MS` | `20000` | tempo massimo della classificazione in sottofondo dopo il `POST /api/me/segnalazioni`: il socio non la aspetta |
 | `LLM_BATCH_TIMEOUT_MS` | `20000` | tempo massimo per riga nel comando di recupero |
 | `LLM_BATCH_PAUSA_MS` | `1200` | pausa tra due righe del recupero (limiti del piano gratuito) |
+| `LLM_REASONING_EFFORT` | `minimal` | mandato come `reasoning_effort` solo se valorizzato. Gemini 3 ragiona sempre: con `minimal` risponde più in fretta (sul piano gratuito i tempi vanno comunque da meno di 1 s a oltre 15 s). Vuoto per i fornitori che non lo conoscono |
 
-Un valore non valido (provider sconosciuto, tempo ≤ 0) ferma il server all'avvio con un messaggio chiaro. Dopo aver cambiato il `.env`: `docker compose up -d --build backend`.
+Un valore non valido (provider sconosciuto, tempo ≤ 0, livello di ragionamento fuori elenco) ferma il server all'avvio con un messaggio chiaro. Dopo aver cambiato il `.env`: `docker compose up -d --build backend`.
 
 ## 3. Fornitore finto
 
@@ -81,8 +94,9 @@ La prima classificazione automatica non lascia righe nello storico (la migrazion
 - All'LLM vanno **solo** il testo della segnalazione e il **comune** del socio. Mai nome, email, id del socio o dell'utente.
 - Prima dell'invio il testo passa da un filtro a espressioni regolari (`maschera.js`) che sostituisce email, telefoni, IBAN, codici fiscali e codici POD con `[EMAIL]`, `[TELEFONO]`, `[IBAN]`, `[CF]`, `[POD]`. Nel database resta il testo originale. I nomi propri **non** si toccano (toglierebbero anche impianti e comuni): il filtro non è una garanzia, per questo l'interfaccia (#17) deve avvisare il socio di non scrivere dati personali.
 - Nei log finiscono solo l'esito e la durata della chiamata, mai il testo né la chiave.
-- **Mistral piano gratuito:** i testi possono essere usati per l'addestramento. Alla creazione della chiave, **disattivare l'opzione** nella console (Admin Console → Privacy). Nel prototipo i dati sono comunque finti.
-- Per una versione commerciale servono DPA e informativa ai soci, oppure un modello locale (si cambia solo `LLM_BASE_URL` e `LLM_MODEL`).
+- **Gemini, piano gratuito:** nel resto del mondo i testi del piano gratuito servono a migliorare i prodotti Google; per chi è nello Spazio economico europeo, in Svizzera o nel Regno Unito valgono invece le regole sui dati del piano a pagamento (non usati per l'addestramento). I termini però ammettono **solo il piano a pagamento** per un'app usata da persone nell'UE: il piano gratuito va bene per sviluppo, test e demo con dati finti, non per soci reali. Fonte: termini dell'API Gemini, in vigore dal 23/03/2026.
+- **Mistral** (scelta del 30/11) non ha più un piano API gratuito: le chiavi gratuite rispondono 402 finché non si attiva la fatturazione.
+- Per una versione commerciale servono piano a pagamento, DPA e informativa ai soci, oppure un modello locale (si cambia solo `LLM_BASE_URL` e `LLM_MODEL`).
 
 ## 7. Aggiungere un caso d'uso (es. `sintetizzaVerbale`)
 
