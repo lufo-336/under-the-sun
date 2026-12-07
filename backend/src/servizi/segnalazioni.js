@@ -7,7 +7,7 @@
 // classificazione automatica non entra nello storico (migrazione 20261130090000).
 // Se il server si ferma prima che l'LLM risponda, ci pensa `npm run classifica`.
 
-import { datiNonValidi } from '../errori.js';
+import { datiNonValidi, troppeRichieste } from '../errori.js';
 import { classificaSegnalazione } from './llm/classifica.js';
 
 // Una sola query: impianti, categorie, urgenze (la più urgente prima) e comune del socio.
@@ -29,6 +29,14 @@ const SQL_INSERISCI = `
   INSERT INTO segnalazione (socio_id, impianto_id, canale, testo, stato)
   VALUES ($1, $2, 'portale', $3, 'aperta')
   RETURNING id, ts, canale, testo, categoria, urgenza, stato, impianto_id`;
+
+// Segnalazioni dal portale del socio nell'ultima ora (indice ix_segnalazione_socio_ts) e
+// fra quanti secondi la più vecchia esce dalla finestra.
+const SQL_RECENTI = `
+  SELECT count(*)::int AS recenti,
+         extract(epoch FROM min(ts) + interval '1 hour' - now()) AS attesa_s
+  FROM segnalazione
+  WHERE socio_id = $1 AND canale = 'portale' AND ts > now() - interval '1 hour'`;
 
 // Scrive solo se le tre *_llm sono ancora nulle (si scrivono una volta sola) e non
 // sovrascrive categoria, urgenza e impianto già messi da una persona.
@@ -112,9 +120,24 @@ async function classifica(llm, configLlm, { testo, contesto }) {
   }
 }
 
+// Ogni segnalazione è una chiamata all'LLM: oltre `maxOra` invii nell'ultima ora → 429,
+// prima di leggere il contesto e senza INSERT. Due invii contemporanei possono superare
+// il limite di uno: per proteggere la quota basta così, senza lock.
+async function controllaLimite(db, socioId, maxOra) {
+  const { rows } = await db.query(SQL_RECENTI, [socioId]);
+  const { recenti, attesa_s: attesa } = rows[0];
+  if (recenti >= maxOra) {
+    throw troppeRichieste(
+      `Hai già inviato ${recenti} segnalazioni nell'ultima ora: il massimo è ${maxOra}. Riprova più tardi.`,
+      Number(attesa),
+    );
+  }
+}
+
 // `testo` arriva già ripulito e nei limiti; `impiantoId` è null o un intero positivo.
 // Se l'impianto indicato dal socio non esiste → 400 (non un 500 da chiave esterna).
-export async function creaSegnalazione(db, llm, configLlm, { socioId, testo, impiantoId = null }) {
+export async function creaSegnalazione(db, llm, configLlm, { socioId, testo, impiantoId = null, maxOra = 5 }) {
+  await controllaLimite(db, socioId, maxOra);
   const contesto = await leggiContesto(db, socioId);
   if (impiantoId !== null && !contesto.impianti.some((i) => i.id === impiantoId)) {
     throw datiNonValidi('impianto_id non corrisponde a nessun impianto');
