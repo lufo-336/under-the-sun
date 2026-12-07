@@ -76,7 +76,7 @@ Account di prova ed endpoint pronti: [backend/README.md](backend/README.md).
 
 ### LLM (classificazione delle segnalazioni)
 
-Il `.env.example` ha `LLM_PROVIDER=finto`: risposte deterministiche, senza rete e senza chiave (test, CI, demo offline). Per usare Mistral metti nel `.env` `LLM_PROVIDER=openai` e la chiave in `LLM_API_KEY` (gratuita da console.mistral.ai; **disattiva l'uso dei dati per l'addestramento** e non committare mai il `.env`), poi `docker compose up -d --build backend`.
+Il `.env.example` ha `LLM_PROVIDER=finto`: risposte deterministiche, senza rete e senza chiave (test, CI, demo offline). Per usare Gemini metti nel `.env` `LLM_PROVIDER=openai` e la chiave in `LLM_API_KEY` (gratuita da aistudio.google.com, *Get API key*; non committare mai il `.env`), poi `docker compose up -d --build backend`.
 
 `npm run classifica -- [--prova] [--limite N] [--id N]` classifica le segnalazioni rimaste senza classificazione; con `--prova` stampa senza scrivere. **Sul database con le 282 segnalazioni del dataset usa sempre `--prova`**: le colonne `*_llm` si scrivono una volta sola. Dettagli, variabili e prompt: [docs/llm.md](docs/llm.md).
 

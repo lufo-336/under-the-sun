@@ -101,12 +101,13 @@ Con Express 5 gli errori lanciati nelle funzioni `async` arrivano da soli al ges
 | `JWT_SCADENZA` | no | `8h` | durata del login |
 | `PORT` | no | `3000` | porta del server |
 | `PASSWORD_PROVA` | solo per `crea-utenti` | | password degli account di prova |
-| `LLM_PROVIDER` | no | `finto` | `finto` (deterministico, senza rete) oppure `openai` (API in formato chat completions, es. Mistral) |
-| `LLM_BASE_URL` | no | `https://api.mistral.ai/v1` | indirizzo base dell'API LLM |
-| `LLM_MODEL` | no | `mistral-small-latest` | modello da usare |
+| `LLM_PROVIDER` | no | `finto` | `finto` (deterministico, senza rete) oppure `openai` (API in formato chat completions, es. Gemini) |
+| `LLM_BASE_URL` | no | `https://generativelanguage.googleapis.com/v1beta/openai` | indirizzo base dell'API LLM |
+| `LLM_MODEL` | no | `gemini-3.5-flash-lite` | modello da usare |
 | `LLM_API_KEY` | solo con `LLM_PROVIDER=openai` | | chiave dell'API; mai nei log, mai nel repo |
-| `LLM_TIMEOUT_MS` | no | `5000` | tempo massimo della chiamata LLM al `POST /api/me/segnalazioni` |
+| `LLM_TIMEOUT_MS` | no | `20000` | tempo massimo della classificazione in sottofondo dopo il `POST /api/me/segnalazioni` (il socio non la aspetta) |
 | `LLM_BATCH_TIMEOUT_MS` | no | `20000` | tempo massimo per riga in `npm run classifica` |
 | `LLM_BATCH_PAUSA_MS` | no | `1200` | pausa tra due righe in `npm run classifica` |
+| `LLM_REASONING_EFFORT` | no | vuoto | `none`, `minimal`, `low`, `medium` o `high`: mandato come `reasoning_effort` solo se valorizzato (con Gemini 3 usare `minimal`) |
 
 Se `LLM_PROVIDER=openai` senza chiave, o con un provider o un tempo non validi, il server non parte. Dettagli sull'LLM: [docs/llm.md](../docs/llm.md).
