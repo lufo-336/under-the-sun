@@ -2,10 +2,12 @@
 // status HTTP corretto + { "errore": { "codice": "NON_TROVATO", "messaggio": "..." } }
 
 export class ErroreApi extends Error {
-  constructor(status, codice, messaggio) {
+  // intestazioni: HTTP da aggiungere alla risposta (es. Retry-After per il 429)
+  constructor(status, codice, messaggio, intestazioni = {}) {
     super(messaggio);
     this.status = status;
     this.codice = codice;
+    this.intestazioni = intestazioni;
   }
 }
 
@@ -17,6 +19,12 @@ export const vietato = (messaggio = 'Non hai i permessi per questa risorsa') =>
 
 export const datiNonValidi = (messaggio) => new ErroreApi(400, 'DATI_NON_VALIDI', messaggio);
 
+// 429 con Retry-After in secondi (almeno 1): quando il client può riprovare.
+export const troppeRichieste = (messaggio, attesaSecondi) =>
+  new ErroreApi(429, 'TROPPE_RICHIESTE', messaggio, {
+    'Retry-After': String(Math.max(1, Math.ceil(attesaSecondi))),
+  });
+
 export function percorsoNonTrovato(req, res, next) {
   next(new ErroreApi(404, 'NON_TROVATO', `Nessun endpoint ${req.method} ${req.path}`));
 }
@@ -25,6 +33,7 @@ export function percorsoNonTrovato(req, res, next) {
 // eslint-disable-next-line no-unused-vars
 export function gestoreErrori(err, req, res, next) {
   if (err instanceof ErroreApi) {
+    res.set(err.intestazioni);
     return res.status(err.status).json({ errore: { codice: err.codice, messaggio: err.message } });
   }
   // JSON malformato nel corpo della richiesta (lo segnala express.json)
