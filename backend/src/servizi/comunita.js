@@ -53,10 +53,11 @@ const SQL_ENERGIA = `
     GROUP BY ts
   ),
   prelevata_ora AS (
-    SELECT ts, sum(kwh) AS kwh
-    FROM consumo_orario
-    WHERE ts >= $1 AND ts < $2
-    GROUP BY ts
+    SELECT co.ts, sum(co.kwh) AS kwh
+    FROM consumo_orario co
+    JOIN socio s ON co.socio_id = s.id
+    WHERE co.ts >= $1 AND co.ts < $2 AND co.ts >= s.data_adesione
+    GROUP BY co.ts
   ),
   oraria AS (
     SELECT coalesce(i.ts, p.ts) AS ts,

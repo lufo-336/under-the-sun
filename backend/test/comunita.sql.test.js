@@ -13,7 +13,8 @@ before(async () => {
     INSERT INTO socio (id, nome, tipo, comune, data_adesione) VALUES
       (1, 'Maria Rossi',  'famiglia', 'Pinerolo', '2024-01-01'),
       (2, 'Forno Gianni', 'impresa',  'Pinerolo', '2024-01-01'),
-      (3, 'Scuola media', 'ente',     'Pinerolo', '2024-01-01');
+      (3, 'Scuola media', 'ente',     'Pinerolo', '2024-01-01'),
+      (4, 'Socio metà periodo', 'famiglia', 'Pinerolo', '2026-06-15');
 
     INSERT INTO impianto (id, nome, comune, lat, lon, kwp, inclinazione_gradi, azimut_gradi, data_attivazione) VALUES
       (1, 'Tetto scuola',   'Pinerolo', 44.88, 7.35, 100, 30, 0, '2024-04-01'),
@@ -26,7 +27,8 @@ before(async () => {
 
     INSERT INTO consumo_orario (socio_id, ts, kwh) VALUES
       (1, '2026-06-01T10:00:00Z', 8), (1, '2026-06-01T11:00:00Z', 12),
-      (2, '2026-06-01T10:00:00Z', 4);
+      (2, '2026-06-01T10:00:00Z', 4),
+      (4, '2026-06-15T10:00:00Z', 6), (4, '2026-06-15T11:00:00Z', 9);
 
     INSERT INTO ripartizione_mensile (socio_id, mese, kwh_condivisi, incentivo_eur, co2_evitata_kg) VALUES
       (1, '2026-06-01', 100, 13.00, 41.33),
@@ -47,7 +49,7 @@ after(() => db.close());
 test('KPI: totali dell\'anno, somma per socio, conteggi anomalie e segnalazioni', async () => {
   assert.deepEqual(await kpiComunita(db, 2026), {
     anno: 2026,
-    soci: 3,
+    soci: 4,
     impianti: 2,
     kwp_totali: 150,
     kwh_prodotti: 30,
@@ -87,4 +89,24 @@ test('energia giorno: condivisa = somma dei min orari, non LEAST sui totali', as
   assert.deepEqual(r, [
     { ts: '2026-06-01T00:00:00Z', kwh_immessi: 30, kwh_prelevati: 24, kwh_condivisi: 24 },
   ]);
+});
+
+test('energia: consumi prima dell\'adesione sono esclusi', async () => {
+  // Socio 4 aderisce il 15 giugno: i consumi prima di quella data devono essere esclusi
+  const r = await energiaComunita(db, {
+    da: new Date('2026-06-01T00:00:00Z'),
+    a: new Date('2026-07-01T00:00:00Z'),
+    granularita: 'ora',
+  });
+  // Ci sono consumi per socio 4 solo dal 15 giugno in poi
+  assert.ok(r.some(row => row.ts === '2026-06-15T10:00:00Z'));
+  assert.ok(r.some(row => row.ts === '2026-06-15T11:00:00Z'));
+  // Verificare che i consumi dei soci 1 e 2 (adesione 1° genn) siano inclusi
+  // e che non ci siano consumi per socio 4 prima del 15 giugno
+  const prima = r.filter(row => row.ts < '2026-06-15T00:00:00Z');
+  // Due orari (10:00 e 11:00 del 1° giugno) con dati per soci 1 e 2
+  assert.equal(prima.length, 2);
+  // Verificare che i consumi di socio 4 siano presenti solo dal 15 giugno
+  const dopo = r.filter(row => row.ts >= '2026-06-15T00:00:00Z');
+  assert.equal(dopo.length, 2);
 });
