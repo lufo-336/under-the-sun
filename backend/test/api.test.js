@@ -149,7 +149,11 @@ test("/api/verbali: solo l'admin, con elenco e dettaglio", async () => {
 test("/api/verbali/:id: 400 se l'id non è valido, 404 se non esiste", async () => {
   const admin = await tokenDi('admin@example.com');
   const h = { Authorization: `Bearer ${admin}` };
-  assert.equal((await request(app).get('/api/verbali/abc').set(h)).status, 400);
+  for (const id of ['abc', '0', '-1', '1.5', '1e3', '3000000000']) {
+    const res = await request(app).get(`/api/verbali/${id}`).set(h);
+    assert.equal(res.status, 400, `id ${id}`);
+    assert.deepEqual(res.body.errore, { codice: 'DATI_NON_VALIDI', messaggio: 'Id del verbale non valido' });
+  }
   assert.equal((await request(app).get('/api/verbali/999').set(h)).status, 404);
 });
 test('errori: troppeRichieste → 429 TROPPE_RICHIESTE con Retry-After intero, almeno 1', () => {
