@@ -1,22 +1,43 @@
 import { Router } from 'express';
 import { autentica, richiediRuolo } from '../auth.js';
+import { ErroreApi } from '../errori.js';
+import { leggiId } from '../parametri.js';
+import { leggiParametriConsumi } from '../servizi/consumi.js';
+import {
+  dettaglioImpianto,
+  elencoImpianti,
+  esisteImpianto,
+  produzioneImpianto,
+} from '../servizi/impianti.js';
 
-// Primo endpoint "vero" del contratto, usato come prova di login + ruoli:
-// GET /api/impianti → solo operatore e admin (un socio riceve 403).
+// Impianti (operatore, admin).
+// GET /api/impianti                                  → elenco con anomalie aperte
+// GET /api/impianti/:id                              → dettaglio
+// GET /api/impianti/:id/produzione?da=&a=&granularita= → produzione reale + prevista
 export function rotteImpianti({ db, config }) {
   const router = Router();
   router.use(autentica(config), richiediRuolo('operatore', 'admin'));
 
   router.get('/', async (req, res) => {
-    const { rows } = await db.query(`
-      SELECT i.id, i.nome, i.comune, i.lat, i.lon, i.kwp,
-             to_char(i.data_attivazione, 'YYYY-MM-DD') AS data_attivazione,
-             count(a.id)::int AS anomalie_aperte
-      FROM impianto i
-      LEFT JOIN anomalia a ON a.impianto_id = i.id AND a.stato = 'aperta'
-      GROUP BY i.id
-      ORDER BY i.id`);
-    res.json(rows);
+    res.json(await elencoImpianti(db));
+  });
+
+  router.get('/:id/produzione', async (req, res) => {
+    const id = leggiId(req.params.id, "Id dell'impianto");
+    const parametri = leggiParametriConsumi(req.query);
+    if (!(await esisteImpianto(db, id))) {
+      throw new ErroreApi(404, 'NON_TROVATO', 'Impianto non trovato');
+    }
+    res.json(await produzioneImpianto(db, id, parametri));
+  });
+
+  router.get('/:id', async (req, res) => {
+    const id = leggiId(req.params.id, "Id dell'impianto");
+    const impianto = await dettaglioImpianto(db, id);
+    if (!impianto) {
+      throw new ErroreApi(404, 'NON_TROVATO', 'Impianto non trovato');
+    }
+    res.json(impianto);
   });
 
   return router;

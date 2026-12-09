@@ -17,3 +17,12 @@ export function leggiId(valore, nome = 'Id') {
   }
   return id;
 }
+
+// ?anno= facoltativo: senza, l'anno in corso in UTC; tra 2000 e 2100.
+export function leggiAnno(valore) {
+  if (valore === undefined) return new Date().getUTCFullYear();
+  if (typeof valore !== 'string' || !/^\d{4}$/.test(valore) || valore < '2000' || valore > '2100') {
+    throw datiNonValidi('anno deve essere un anno tra 2000 e 2100, es. ?anno=2026');
+  }
+  return Number(valore);
+}
