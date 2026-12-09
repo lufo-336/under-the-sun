@@ -1,5 +1,4 @@
-# Database e backend. frontend e batch si aggiungono quando esistono le loro
-# cartelle (vedi docs/architettura-devops, sez. 5.2).
+# Database, backend e frontend. Il batch dati si aggiunge quando arriva la pipeline.
 services:
   db:
     image: postgres:17
@@ -72,6 +71,20 @@ services:
     depends_on:
       migrate:
         condition: service_completed_successfully
+
+  # Frontend React su http://localhost:8080: nginx serve la build e inoltra /api al backend.
+  frontend:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-8080}:80"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/ > /dev/null || exit 1"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    depends_on:
+      backend:
+        condition: service_healthy
 
 volumes:
   dati-db:
