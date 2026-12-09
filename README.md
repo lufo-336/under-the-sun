@@ -59,18 +59,20 @@ Ogni SAL segue la stessa scaletta: come siamo organizzati, chi ha fatto cosa, co
 
 Dettagli, ruoli e chi fa cosa: [docs/piano-di-progetto.md](docs/piano-di-progetto.md) ([PDF](docs/piano-di-progetto.pdf)).
 
-## Avvio (database e backend)
+## Avvio (database, backend e frontend)
 
 Serve Docker Desktop (o Docker con Compose).
 
 ```bash
 cp .env.example .env             # una volta sola
-docker compose up -d --build     # Postgres + schema (localhost:5433) + backend (localhost:3000)
+docker compose up -d --build     # Postgres + schema (localhost:5433), backend (localhost:3000) e frontend (localhost:8080)
 docker compose run --rm seed     # carica i CSV di data/esempi
 docker compose exec backend npm run crea-utenti   # account di prova
 docker compose exec backend npm run classifica -- --prova   # classifica con l'LLM le segnalazioni senza classificazione, senza scrivere
 docker compose down -v           # ripartire da zero (cancella i dati)
 ```
+
+Il portale è su http://localhost:8080: nginx serve la build del frontend e inoltra le chiamate `/api` al backend. Per lo sviluppo con ricarica a caldo del frontend: `cd frontend && npm run dev` (Vite inoltra `/api` su `localhost:3000`).
 
 Account di prova ed endpoint pronti: [backend/README.md](backend/README.md).
 

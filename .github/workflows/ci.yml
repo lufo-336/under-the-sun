@@ -92,14 +92,20 @@ jobs:
           echo "compose=$(test -f compose.yaml && test -f .env.example && echo true || echo false)" >> "$GITHUB_OUTPUT"
           echo "csv=$(test -f data/esempi/impianto.csv && echo true || echo false)" >> "$GITHUB_OUTPUT"
           echo "backend=$(test -f backend/Dockerfile && echo true || echo false)" >> "$GITHUB_OUTPUT"
+          echo "frontend=$(test -f frontend/Dockerfile && echo true || echo false)" >> "$GITHUB_OUTPUT"
 
       - name: Prepara .env di prova
         if: steps.presente.outputs.compose == 'true'
         run: cp .env.example .env
 
-      - name: Avvia stack completo (database, migrazioni e backend)
+      - name: Avvia stack completo (database, migrazioni, backend e frontend)
         if: steps.presente.outputs.compose == 'true' && steps.presente.outputs.backend == 'true'
-        run: docker compose up -d --build --wait backend
+        run: |
+          if [ "${{ steps.presente.outputs.frontend }}" = "true" ]; then
+            docker compose up -d --build --wait backend frontend
+          else
+            docker compose up -d --build --wait backend
+          fi
 
       - name: Avvia database e applica migrazioni (senza backend)
         if: steps.presente.outputs.compose == 'true' && steps.presente.outputs.backend == 'false'
@@ -116,6 +122,13 @@ jobs:
         run: |
           docker compose exec -T backend npm run crea-utenti
           curl --fail --silent --show-error --retry 5 --retry-delay 2 --retry-all-errors http://127.0.0.1:3000/api/salute
+
+      - name: Verifica frontend e proxy /api
+        if: steps.presente.outputs.compose == 'true' && steps.presente.outputs.backend == 'true' && steps.presente.outputs.frontend == 'true'
+        run: |
+          set -a; . ./.env; set +a
+          curl --fail --silent --show-error --retry 5 --retry-delay 2 --retry-all-errors "http://127.0.0.1:${FRONTEND_PORT:-8080}/" > /dev/null
+          curl --fail --silent --show-error --retry 5 --retry-delay 2 --retry-all-errors "http://127.0.0.1:${FRONTEND_PORT:-8080}/api/salute"
 
       - name: Log dei container in caso di errore
         if: failure() && steps.presente.outputs.compose == 'true'
