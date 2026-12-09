@@ -20,26 +20,27 @@ const giornoMs = 24 * 60 * 60 * 1000
 
 const dataUtc = (timestamp) => new Date(timestamp).toISOString().slice(0, 10)
 
-function intervalloConsumi(anno, granularita) {
+// Con «giorno» e «mese» l'anno intero. Con «ora» il backend accetta al massimo 31 giorni:
+// si mostrano gli ultimi 7 giorni dell'anno che hanno consumi reali. Non gli ultimi 7 fino
+// a oggi, perché i dati possono finire prima (il dataset arriva al 31 ott 2026).
+async function caricaConsumi(anno, granularita) {
+  const anniInteri = { da: `${anno}-01-01`, a: `${anno + 1}-01-01` }
   if (granularita !== 'ora') {
-    return { da: `${anno}-01-01`, a: `${anno + 1}-01-01`, granularita }
+    return { serie: await socioService.consumi({ ...anniInteri, granularita }), periodo: null }
   }
 
-  const inizioAnno = Date.UTC(anno, 0, 1)
-  const fineAnno = Date.UTC(anno + 1, 0, 1)
-  const oggi = new Date()
-  oggi.setUTCHours(0, 0, 0, 0)
-  const ultimoGiorno = Math.max(
-    inizioAnno,
-    Math.min(oggi.getTime(), fineAnno - giornoMs)
-  )
-  const primoGiorno = Math.max(inizioAnno, ultimoGiorno - 6 * giornoMs)
+  const giorni = await socioService.consumi({ ...anniInteri, granularita: 'giorno' })
+  const conDati = giorni.filter((giorno) => giorno.kwh != null)
+  if (conDati.length === 0) return { serie: [], periodo: null }
 
-  return {
+  const ultimoGiorno = Date.parse(conDati[conDati.length - 1].ts)
+  const primoGiorno = Math.max(Date.UTC(anno, 0, 1), ultimoGiorno - 6 * giornoMs)
+  const serie = await socioService.consumi({
     da: dataUtc(primoGiorno),
     a: dataUtc(ultimoGiorno + giornoMs),
     granularita
-  }
+  })
+  return { serie, periodo: { da: primoGiorno, a: ultimoGiorno } }
 }
 
 const messaggioErrore = (errore) => {
@@ -52,6 +53,7 @@ export default function SocioDashboardPage() {
   const [granularity, setGranularity] = useState('giorno')
   const [riepilogo, setRiepilogo] = useState(null)
   const [consumi, setConsumi] = useState([])
+  const [periodoOra, setPeriodoOra] = useState(null)
   const [caricamentoRiepilogo, setCaricamentoRiepilogo] = useState(true)
   const [caricamentoConsumi, setCaricamentoConsumi] = useState(true)
   const [erroreRiepilogo, setErroreRiepilogo] = useState('')
@@ -82,10 +84,11 @@ export default function SocioDashboardPage() {
   useEffect(() => {
     let attivo = true
 
-    socioService.consumi(intervalloConsumi(selectedYear, granularity))
-      .then((risposta) => {
+    caricaConsumi(selectedYear, granularity)
+      .then(({ serie, periodo }) => {
         if (!attivo) return
-        setConsumi(risposta)
+        setConsumi(serie)
+        setPeriodoOra(periodo)
       })
       .catch((requestError) => {
         if (!attivo) return
@@ -198,6 +201,12 @@ export default function SocioDashboardPage() {
           >
             {caricamentoConsumi && (
               <p role="status" className="text-sm text-muted-foreground">Aggiornamento dei consumi…</p>
+            )}
+
+            {!caricamentoConsumi && !erroreConsumi && granularity === 'ora' && periodoOra && (
+              <p className="mb-2 text-xs text-muted-foreground">
+                Ultimi 7 giorni con dati: dal {formatShortDate(new Date(periodoOra.da).toISOString())} al {formatShortDate(new Date(periodoOra.a).toISOString())}
+              </p>
             )}
 
             {erroreConsumi && (
