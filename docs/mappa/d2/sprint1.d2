@@ -1,4 +1,4 @@
-# Grafo dipendenze Sprint 1 (11 Issue: #11-#20 e #25) verso la tappa interna del 4 dic · stato al 3 dic
+# Grafo dipendenze Sprint 1 (11 Issue: #11-#20 e #25) verso la tappa interna del 4 dic · stato al 9 dic
 ...@tema
 
 direction: down
@@ -13,7 +13,7 @@ base: "Fondamenta Sprint 0 · stato attuale" {
   pr23: "PR #23 · Frontend\n(su main · 25 nov)" {class: fatto}
 }
 
-chiusura: "Chiusura Sprint 0 · stato al 3 dic" {
+chiusura: "Chiusura Sprint 0 · stato al 9 dic" {
   class: area
   label.near: top-left
   i11: "#11 · Luca\ncheck CI obbligatori\nsu main · chiusa 30 nov" {
@@ -49,8 +49,8 @@ lavoro: "Sviluppo Sprint 1 · in parallelo" {
       class: fatto
       link: "https://github.com/lufo-336/under-the-sun/pull/35"
     }
-    pr38: "PR #38 · Gemini e\nclassificazione in sottofondo\n(in revisione · 3 dic)" {
-      class: revisione
+    pr38: "PR #38 · Gemini e\nclassificazione in sottofondo\n(unita 7 dic)" {
+      class: fatto
       link: "https://github.com/lufo-336/under-the-sun/pull/38"
     }
   }
@@ -59,15 +59,15 @@ lavoro: "Sviluppo Sprint 1 · in parallelo" {
     class: sottoarea
     label.near: top-left
     i15: "#15 · US-02\ndashboard socio\ncon dati veri DB" {
-      class: sprint1
+      class: fatto
       link: "https://github.com/lufo-336/under-the-sun/issues/15"
     }
     i17: "#17 · US-05\ninvio e storico\nsegnalazioni" {
-      class: sprint1
+      class: fatto
       link: "https://github.com/lufo-336/under-the-sun/issues/17"
     }
-    pr31: "PR #31 · dashboard socio\n(in revisione · 25 nov)" {
-      class: revisione
+    pr31: "PR #31 · dashboard socio\ne segnalazioni\n(unita 9 dic)" {
+      class: fatto
       link: "https://github.com/lufo-336/under-the-sun/pull/31"
     }
     pr30: "PR #30 · lista impianti\n(unita · 3 dic)" {
@@ -96,8 +96,8 @@ lavoro: "Sviluppo Sprint 1 · in parallelo" {
   td: "Team Dati · Francesco, Giuseppe, Cecilia" {
     class: sottoarea
     label.near: top-left
-    i18: "#18 · Dataset 2 anni\n8 impianti · 240 soci\ngeneratore unito (PR #34)" {
-      class: sprint1
+    i18: "#18 · Dataset 2 anni\n8 impianti · 240 soci\nchiusa 9 dic (PR #34)" {
+      class: fatto
       link: "https://github.com/lufo-336/under-the-sun/issues/18"
     }
     i19: "#19 · Testi & Modelli\n282 segnalazioni nel dataset\nprompt LLM · formule" {
@@ -127,24 +127,25 @@ base.pr8 -> lavoro.td.i18: {class: f-fatto}
 
 chiusura.i11 -> lavoro.be.i14: {class: f-fatto}
 chiusura.i11 -> lavoro.be.i16: {class: f-fatto}
-chiusura.i12 -> lavoro.fe.i15: {class: f-sprint1}
-chiusura.i12 -> lavoro.fe.i17: {class: f-sprint1}
+chiusura.i12 -> lavoro.fe.i15: {class: f-fatto}
+chiusura.i12 -> lavoro.fe.i17: {class: f-fatto}
 chiusura.i12 -> lavoro.qa.i20: {class: f-sprint1}
 
-lavoro.be.i14 -> lavoro.fe.i15: {class: f-sprint1}
-lavoro.be.i16 -> lavoro.fe.i17: {class: f-sprint1}
+lavoro.be.i14 -> lavoro.fe.i15: {class: f-fatto}
+lavoro.be.i16 -> lavoro.fe.i17: {class: f-fatto}
 lavoro.td.i19 -> lavoro.be.i16: {class: f-sprint1}
 
-lavoro.fe.i15 -> sal2: {class: f-sprint1}
-lavoro.fe.i17 -> sal2: {class: f-sprint1}
+lavoro.fe.i15 -> sal2: {class: f-fatto}
+lavoro.fe.i17 -> sal2: {class: f-fatto}
 lavoro.qa.i20 -> sal2: {class: f-sprint1}
 lavoro.qa.i25 -> lavoro.qa.pr28: {class: f-fatto}
 lavoro.be.i14 -> lavoro.be.pr32: {class: f-fatto}
 lavoro.be.i16 -> lavoro.be.pr35: {class: f-fatto}
-lavoro.be.pr35 -> lavoro.be.pr38: {class: f-revisione}
+lavoro.be.pr35 -> lavoro.be.pr38: {class: f-fatto}
 lavoro.td.i18 -> lavoro.td.pr34: {class: f-fatto}
-lavoro.fe.i15 -> lavoro.fe.pr31: {class: f-revisione}
+lavoro.fe.i15 -> lavoro.fe.pr31: {class: f-fatto}
+lavoro.fe.i17 -> lavoro.fe.pr31: {class: f-fatto}
 base.pr23 -> lavoro.fe.pr30: {class: f-fatto}
 lavoro.qa.pr28 -> sal2: {class: f-fatto}
-lavoro.td.i18 -> sal2: {class: f-sprint1}
+lavoro.td.i18 -> sal2: {class: f-fatto}
 lavoro.td.i19 -> sal2: {class: f-sprint1}
