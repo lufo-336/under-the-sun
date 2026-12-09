@@ -238,3 +238,17 @@ test('config: LLM_REASONING_EFFORT ammesso, vuoto o non valido', () => {
   assert.equal(leggiConfig({ ...baseEnv, LLM_REASONING_EFFORT: '' }).llm.ragionamento, '');
   assert.throws(() => leggiConfig({ ...baseEnv, LLM_REASONING_EFFORT: 'massimo' }), /LLM_REASONING_EFFORT non valido/);
 });
+
+test('config: SEGNALAZIONI_MAX_ORA predefinito 5, intero positivo o errore', () => {
+  const baseEnv = { DATABASE_URL: 'postgres://u:p@localhost:5433/uts', JWT_SECRET: 'x' };
+  assert.equal(leggiConfig(baseEnv).segnalazioniMaxOra, 5);
+  assert.equal(leggiConfig({ ...baseEnv, SEGNALAZIONI_MAX_ORA: '' }).segnalazioniMaxOra, 5);
+  assert.equal(leggiConfig({ ...baseEnv, SEGNALAZIONI_MAX_ORA: '12' }).segnalazioniMaxOra, 12);
+  for (const val of ['0', '-1', '2.5', 'tanti']) {
+    assert.throws(
+      () => leggiConfig({ ...baseEnv, SEGNALAZIONI_MAX_ORA: val }),
+      /SEGNALAZIONI_MAX_ORA deve essere un numero/,
+      `valore ${val}`,
+    );
+  }
+});

@@ -28,6 +28,15 @@ function numeroPositivo(env, nome, predefinito) {
   return numero;
 }
 
+// Intero > 0 (per i limiti, dove 2,5 non ha senso).
+function interoPositivo(env, nome, predefinito) {
+  const numero = numeroPositivo(env, nome, predefinito);
+  if (!Number.isInteger(numero)) {
+    throw new Error(`La variabile d'ambiente ${nome} deve essere un numero intero maggiore di 0`);
+  }
+  return numero;
+}
+
 // Livello di ragionamento per i modelli che lo prevedono (Gemini 3: non si spegne, ma
 // con 'minimal' risponde in circa 1 s invece di 3-4). Vuoto: il parametro non si manda.
 const RAGIONAMENTO_AMMESSO = ['none', 'minimal', 'low', 'medium', 'high'];
@@ -69,5 +78,7 @@ export function leggiConfig(env = process.env) {
     jwtSegreto: obbligatoria(env, 'JWT_SECRET'),
     jwtScadenza: env.JWT_SCADENZA ?? '8h',
     llm: leggiConfigLlm(env),
+    // Segnalazioni che un socio può inviare in un'ora: ognuna è una chiamata all'LLM.
+    segnalazioniMaxOra: interoPositivo(env, 'SEGNALAZIONI_MAX_ORA', 5),
   };
 }

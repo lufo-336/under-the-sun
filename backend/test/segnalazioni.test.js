@@ -1,6 +1,7 @@
 // Test di GET e POST /api/me/segnalazioni con database e LLM finti: npm test.
 // Il db riconosce le query da sottostringhe: INSERT INTO segnalazione → salva,
-// UPDATE segnalazione → classificazione in sottofondo, FROM impianto → contesto,
+// UPDATE segnalazione → classificazione in sottofondo, AS recenti → limite di invii,
+// FROM impianto → contesto,
 // FROM segnalazione → elenco. Il POST risponde senza aspettare l'LLM: i test che
 // guardano la classificazione chiamano attendiClassificazioni().
 
@@ -40,8 +41,10 @@ const CHIAVI_PUBBLICHE = ['canale', 'categoria', 'id', 'impianto_id', 'stato', '
 
 // Ricorda le query: `contesti`, `inserimenti` e `aggiornamenti` ({ sql, params }), `elenchi` (parametri).
 // Il contesto contiene anche nome ed email del socio: l'LLM non deve mai vederli.
-function dbFinto({ elenco = [], comuneSocio = 'Pinerolo' } = {}) {
+// `recenti`: segnalazioni del socio nell'ultima ora (per il limite di invii).
+function dbFinto({ elenco = [], comuneSocio = 'Pinerolo', recenti = 0 } = {}) {
   const db = {
+    limiti: [],
     contesti: [],
     inserimenti: [],
     aggiornamenti: [],
@@ -86,6 +89,10 @@ function dbFinto({ elenco = [], comuneSocio = 'Pinerolo' } = {}) {
             email: 'mario.rossi@example.org',
           }],
         };
+      }
+      if (sql.includes('AS recenti')) {
+        db.limiti.push(params);
+        return { rows: [{ recenti, attesa_s: recenti > 0 ? '1799.4' : null }] };
       }
       if (sql.includes('FROM segnalazione')) {
         db.elenchi.push(params);
@@ -439,4 +446,39 @@ test('GET: nessuna segnalazione → elenco vuoto', async () => {
   const res = await request(app).get('/api/me/segnalazioni').set('Authorization', SOCIO);
   assert.equal(res.status, 200);
   assert.deepEqual(res.body, []);
+});
+
+test('POST: limite di invii controllato sul socio del token, prima del contesto', async () => {
+  const db = dbFinto({ recenti: 4 });
+  const app = creaApp({ db, config: { ...config, segnalazioniMaxOra: 5 }, llm: llmCheRisponde(rispostaLlm()) });
+
+  const res = await invia(app, { testo: 'Quinta segnalazione', socio_id: 99 });
+  assert.equal(res.status, 201);
+  assert.deepEqual(db.limiti, [[1]]);
+  assert.ok(db.sql[0].includes('AS recenti'), 'il limite si controlla per primo');
+  await attendiClassificazioni();
+});
+
+test('POST: oltre il limite → 429 TROPPE_RICHIESTE con Retry-After, niente INSERT né LLM', async () => {
+  const db = dbFinto({ recenti: 5 });
+  const llm = llmCheRisponde(rispostaLlm());
+  const app = creaApp({ db, config: { ...config, segnalazioniMaxOra: 5 }, llm });
+
+  const res = await invia(app, { testo: 'Sesta segnalazione' });
+  assert.equal(res.status, 429);
+  assert.equal(res.body.errore.codice, 'TROPPE_RICHIESTE');
+  assert.match(res.body.errore.messaggio, /massimo è 5/);
+  assert.equal(res.headers['retry-after'], '1800');
+  assert.equal(db.inserimenti.length, 0);
+  assert.equal(db.contesti.length, 0);
+  await attendiClassificazioni();
+  assert.equal(llm.messaggi.length, 0);
+});
+
+test('POST: il limite viene da config.segnalazioniMaxOra (predefinito 5)', async () => {
+  const conDue = creaApp({ db: dbFinto({ recenti: 2 }), config: { ...config, segnalazioniMaxOra: 2 } });
+  assert.equal((await invia(conDue, { testo: 'terza' })).status, 429);
+
+  const predefinito = creaApp({ db: dbFinto({ recenti: 4 }), config });
+  assert.equal((await invia(predefinito, { testo: 'quinta' })).status, 201);
 });

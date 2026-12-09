@@ -168,3 +168,35 @@ test('recupero: classifica le righe senza *_llm, non tocca quelle già classific
   const secondo = await classificaArretrate({ db: dbConConnect, llm, configLlm, log: () => {}, attendi: async () => {} });
   assert.equal(secondo.classificate, 0);
 });
+
+test("limite di invii: contano solo le segnalazioni dal portale del socio nell'ultima ora", async () => {
+  await db.exec(`
+    INSERT INTO socio (id, nome, tipo, comune, data_adesione) VALUES
+      (3, 'Socio tre', 'famiglia', 'Pinerolo', '2024-01-01');
+    INSERT INTO segnalazione (socio_id, canale, testo, stato, ts) VALUES
+      (3, 'portale', 'mezz''ora fa', 'aperta', now() - interval '30 minutes'),
+      (3, 'portale', 'dieci minuti fa', 'aperta', now() - interval '10 minutes'),
+      (3, 'portale', 'due ore fa', 'aperta', now() - interval '2 hours'),
+      (3, 'email',   'email di adesso', 'aperta', now()),
+      (2, 'portale', 'altro socio', 'aperta', now());
+  `);
+  const invia = (testo) => creaSegnalazione(db, null, configLlm, { socioId: 3, testo, maxOra: 3 });
+
+  // 2 recenti dal portale (quella di 2 ore fa, l'email e l'altro socio non contano): la terza passa
+  const terza = await invia('terza');
+  assert.equal(terza.stato, 'aperta');
+
+  await assert.rejects(invia('quarta'), (err) => {
+    assert.equal(err.status, 429);
+    assert.equal(err.codice, 'TROPPE_RICHIESTE');
+    // la più vecchia della finestra (30 minuti fa) esce fra circa 1800 s
+    const attesa = Number(err.intestazioni['Retry-After']);
+    assert.ok(attesa > 1700 && attesa <= 1800, `Retry-After ${attesa}`);
+    return true;
+  });
+
+  const { rows } = await db.query(
+    "SELECT count(*)::int AS n FROM segnalazione WHERE socio_id = 3 AND canale = 'portale'",
+  );
+  assert.equal(rows[0].n, 4, 'la quarta non è stata salvata');
+});

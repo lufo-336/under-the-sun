@@ -108,6 +108,7 @@
 > - `testo` è obbligatorio: dopo aver tolto gli spazi ai bordi (`trim`) deve avere da 1 a 2000 caratteri, altrimenti 400.
 > - `impianto_id` è facoltativo: se presente deve essere un intero positivo che corrisponde a un impianto esistente. Stringa, decimale, 0, negativo o impianto inesistente → 400 (mai 500). Se il socio non lo indica, il valore proposto dall'LLM (se c'è) finisce in `impianto_id` quando arriva la classificazione; se lo indica, resta il suo.
 > - Se l'LLM non risponde, è troppo lento (oltre 20 s) o risponde in modo non valido, la segnalazione resta con `categoria` e `urgenza` a `null` (riclassificazione successiva con `npm run classifica`). Il `POST` non ne risente.
+> - **Massimo 5 segnalazioni all'ora per socio** (`SEGNALAZIONI_MAX_ORA` nel `.env`): contano quelle dal portale negli ultimi 60 minuti. Oltre → **429** `TROPPE_RICHIESTE` con l'intestazione `Retry-After` (secondi prima che la più vecchia esca dalla finestra); la segnalazione non si salva e l'LLM non si chiama. L'interfaccia mostra il `messaggio` e non riprova da sola.
 > - Le risposte al socio non contengono mai le colonne `*_llm` (`categoria_llm`, `urgenza_llm`, `impianto_id_llm`).
 >
 > ```jsonc

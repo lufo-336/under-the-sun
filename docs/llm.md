@@ -33,9 +33,11 @@ Il `POST /api/me/segnalazioni` **salva e risponde subito** (201 con `categoria`,
 
 È lo stesso `UPDATE` di `npm run classifica` (`salvaClassificazione()` in `servizi/segnalazioni.js`). Se l'LLM fallisce, o il server si ferma prima della risposta (allo spegnimento aspetta al massimo 5 s), la riga resta senza classificazione e la recupera `npm run classifica`. Perché così: sul piano gratuito di Gemini una risposta può arrivare in meno di 1 s come in oltre 15 s, e il socio non deve aspettarla.
 
+Ogni `POST` è una chiamata all'LLM: per non far consumare a un solo socio la quota di tutti, ne accetta al massimo `SEGNALAZIONI_MAX_ORA` (5) all'ora per socio, poi 429 `TROPPE_RICHIESTE` prima di salvare e di chiamare l'LLM (#40). Due invii nello stesso istante possono superare il limite di uno: per la quota basta così.
+
 Nei log: `Segnalazione <id>: classificata (<ms> ms)`, `non classificata (<errore>, <ms> ms)` o `classificazione non salvata (<errore del db>)`. Mai il testo.
 
-## 2. Le 8 variabili (`.env`)
+## 2. Le 9 variabili (`.env`)
 
 | Variabile | Default in `.env.example` | Note |
 |---|---|---|
@@ -46,9 +48,10 @@ Nei log: `Segnalazione <id>: classificata (<ms> ms)`, `non classificata (<errore
 | `LLM_TIMEOUT_MS` | `20000` | tempo massimo della classificazione in sottofondo dopo il `POST /api/me/segnalazioni`: il socio non la aspetta |
 | `LLM_BATCH_TIMEOUT_MS` | `20000` | tempo massimo per riga nel comando di recupero |
 | `LLM_BATCH_PAUSA_MS` | `1200` | pausa tra due righe del recupero (limiti del piano gratuito) |
+| `SEGNALAZIONI_MAX_ORA` | `5` | segnalazioni che un socio può inviare in un'ora (intero > 0); oltre, 429. Non è una variabile `LLM_*` ma esiste per la quota dell'LLM |
 | `LLM_REASONING_EFFORT` | `minimal` | mandato come `reasoning_effort` solo se valorizzato. Gemini 3 ragiona sempre: con `minimal` risponde più in fretta (sul piano gratuito i tempi vanno comunque da meno di 1 s a oltre 15 s). Vuoto per i fornitori che non lo conoscono |
 
-Un valore non valido (provider sconosciuto, tempo ≤ 0, livello di ragionamento fuori elenco) ferma il server all'avvio con un messaggio chiaro. Dopo aver cambiato il `.env`: `docker compose up -d --build backend`.
+Un valore non valido (provider sconosciuto, tempo ≤ 0, limite non intero, livello di ragionamento fuori elenco) ferma il server all'avvio con un messaggio chiaro. Dopo aver cambiato il `.env`: `docker compose up -d --build backend`.
 
 ## 3. Fornitore finto
 
