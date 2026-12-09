@@ -12,7 +12,6 @@
 # Guida: docs/provare-il-portale.md
 
 set -euo pipefail
-cd "$(dirname "$0")"
 
 ZIP=""
 DA_ZERO=0
@@ -34,6 +33,14 @@ while [ $# -gt 0 ]; do
     *) uso; fermati "opzione sconosciuta: $1" ;;
   esac
 done
+
+# Prima di spostarsi nella cartella del repo, trasforma un eventuale percorso relativo dello zip in assoluto.
+if [ -n "$ZIP" ]; then
+  [ -f "$ZIP" ] || fermati "non trovo lo zip: $ZIP"
+  ZIP="$(cd "$(dirname "$ZIP")" && pwd)/$(basename "$ZIP")"
+fi
+
+cd "$(dirname "$0")"
 
 # --- Docker (o Podman) ---------------------------------------------------------
 if command -v docker >/dev/null 2>&1; then
@@ -119,7 +126,8 @@ else
 fi
 
 passo "Creo gli account di prova"
-compose exec -T backend npm run --silent crea-utenti
+# Si lancia node direttamente perché nel container le variabili arrivano da Compose e non c'è un file .env.
+compose exec -T backend node scripts/crea-utenti-prova.js
 
 # --- Indirizzo -----------------------------------------------------------------
 PORTA=$(leggi_env FRONTEND_PORT 8080)

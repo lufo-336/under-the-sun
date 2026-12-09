@@ -19,10 +19,17 @@ param(
 # I comandi esterni (docker) si controllano con $LASTEXITCODE: con 'Stop' Windows
 # PowerShell 5.1 tratterebbe come errore anche i normali messaggi di avanzamento.
 $ErrorActionPreference = "Continue"
-Set-Location -Path $PSScriptRoot
 
 function Passo([string]$testo) { Write-Host ""; Write-Host "==> $testo" -ForegroundColor Cyan }
 function Fermati([string]$testo) { Write-Host ""; Write-Host "ERRORE: $testo" -ForegroundColor Red; exit 1 }
+
+# Prima di spostarsi nella cartella del repo, trasforma un eventuale percorso relativo dello zip in assoluto.
+if ($Zip) {
+  if (-not (Test-Path $Zip -PathType Leaf)) { Fermati "non trovo lo zip: $Zip" }
+  $Zip = (Resolve-Path -LiteralPath $Zip).Path
+}
+
+Set-Location -Path $PSScriptRoot
 
 # --- Docker (o Podman) ---------------------------------------------------------
 if (Get-Command docker -ErrorAction SilentlyContinue) { $Docker = "docker" }
@@ -111,7 +118,8 @@ if ($impianti -eq "0") {
 }
 
 Passo "Creo gli account di prova"
-Compose exec -T backend npm run --silent crea-utenti
+# Si lancia node direttamente perché nel container le variabili arrivano da Compose e non c'è un file .env.
+Compose exec -T backend node scripts/crea-utenti-prova.js
 
 # --- Indirizzo -----------------------------------------------------------------
 $porta = LeggiEnv "FRONTEND_PORT" "8080"

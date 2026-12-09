@@ -120,7 +120,8 @@ jobs:
       - name: Crea account di prova e verifica /api/salute
         if: steps.presente.outputs.compose == 'true' && steps.presente.outputs.backend == 'true'
         run: |
-          docker compose exec -T backend npm run crea-utenti
+          # Si lancia node direttamente perché nel container le variabili arrivano da Compose e non c'è un file .env.
+          docker compose exec -T backend node scripts/crea-utenti-prova.js
           curl --fail --silent --show-error --retry 5 --retry-delay 2 --retry-all-errors http://127.0.0.1:3000/api/salute
 
       - name: Verifica frontend e proxy /api
@@ -156,12 +157,16 @@ jobs:
 
       - name: Primo avvio (carica il campione)
         if: steps.presente.outputs.ok == 'true'
+        # shell: bash esplicita attiva -eo pipefail, così un errore nello script non viene nascosto da | tee.
+        shell: bash
         run: |
           if [ "${{ matrix.script }}" = bash ]; then bash avvia-demo.sh; else pwsh -NoProfile -File ./avvia-demo.ps1; fi | tee primo.log
           grep -q "Carico i dati" primo.log
 
       - name: Rilancio (non deve ricaricare i dati)
         if: steps.presente.outputs.ok == 'true'
+        # shell: bash esplicita attiva -eo pipefail, così un errore nello script non viene nascosto da | tee.
+        shell: bash
         run: |
           if [ "${{ matrix.script }}" = bash ]; then bash avvia-demo.sh; else pwsh -NoProfile -File ./avvia-demo.ps1; fi | tee secondo.log
           grep -q "Dati già caricati" secondo.log

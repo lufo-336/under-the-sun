@@ -70,7 +70,7 @@ Il portale è su <http://localhost:8080>. La prima volta lo script costruisce le
 3. Con `--zip`: scompatta lo zip in `data/output/` e riparte da un database vuoto.
 4. Avvia database, migrazioni, backend e frontend (`docker compose up -d --build --wait`).
 5. Se il database è vuoto, carica i CSV (`docker compose run --rm seed`); se è già pieno non li ricarica.
-6. Crea gli account di prova (`npm run crea-utenti`, non crea doppioni).
+6. Crea gli account di prova (`scripts/crea-utenti-prova.js` nel container del backend, non crea doppioni).
 7. Scrive l'indirizzo del portale e gli account.
 
 Si può rilanciare quando si vuole. Le classificazioni delle segnalazioni usano l'LLM finto (`LLM_PROVIDER=finto` nel `.env`): per Gemini vedi [llm.md](llm.md).
