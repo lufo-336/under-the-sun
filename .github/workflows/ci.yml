@@ -137,3 +137,47 @@ jobs:
       - name: Pulizia container e volumi
         if: always() && steps.presente.outputs.compose == 'true'
         run: docker compose down -v
+
+  # Prova gli script di avvio per il team dati (avvia-demo.sh e avvia-demo.ps1):
+  # primo avvio con il campione, rilancio senza ricaricare, login dal portale.
+  avvio-demo:
+    name: Avvio demo (${{ matrix.script }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        script: [bash, pwsh]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Controlla se gli script esistono
+        id: presente
+        run: echo "ok=$(test -f avvia-demo.sh && test -f avvia-demo.ps1 && echo true || echo false)" >> "$GITHUB_OUTPUT"
+
+      - name: Primo avvio (carica il campione)
+        if: steps.presente.outputs.ok == 'true'
+        run: |
+          if [ "${{ matrix.script }}" = bash ]; then bash avvia-demo.sh; else pwsh -NoProfile -File ./avvia-demo.ps1; fi | tee primo.log
+          grep -q "Carico i dati" primo.log
+
+      - name: Rilancio (non deve ricaricare i dati)
+        if: steps.presente.outputs.ok == 'true'
+        run: |
+          if [ "${{ matrix.script }}" = bash ]; then bash avvia-demo.sh; else pwsh -NoProfile -File ./avvia-demo.ps1; fi | tee secondo.log
+          grep -q "Dati già caricati" secondo.log
+
+      - name: Portale, proxy /api e login di un socio
+        if: steps.presente.outputs.ok == 'true'
+        run: |
+          curl --fail --silent --show-error http://127.0.0.1:8080/ > /dev/null
+          curl --fail --silent --show-error -H 'Content-Type: application/json' \
+            -d '{"email":"socio1@example.com","password":"prova1234"}' \
+            http://127.0.0.1:8080/api/auth/login | grep -q '"token"'
+
+      - name: Log dei container in caso di errore
+        if: failure() && steps.presente.outputs.ok == 'true'
+        run: docker compose logs --no-color
+
+      - name: Pulizia
+        if: always() && steps.presente.outputs.ok == 'true'
+        run: docker compose --profile strumenti down -v
