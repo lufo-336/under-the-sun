@@ -30,7 +30,8 @@ export function rotteMe({ db, config, llm }) {
     res.json(await elencoSegnalazioni(db, req.utente.socio_id));
   });
 
-  // POST /api/me/segnalazioni { testo, impianto_id? }: si salva sempre, anche se l'LLM fallisce
+  // POST /api/me/segnalazioni { testo, impianto_id? }: si salva sempre, anche se l'LLM fallisce;
+  // oltre SEGNALAZIONI_MAX_ORA invii nell'ultima ora → 429 TROPPE_RICHIESTE
   router.post('/segnalazioni', async (req, res) => {
     const corpo = req.body ?? {}; // in Express 5 senza corpo req.body è undefined
     const testo = leggiTesto(corpo.testo);
@@ -39,6 +40,7 @@ export function rotteMe({ db, config, llm }) {
       socioId: req.utente.socio_id,
       testo,
       impiantoId,
+      maxOra: config.segnalazioniMaxOra,
     });
     res.status(201).json(segnalazione);
   });

@@ -3,7 +3,7 @@
 // provano le query SQL sullo stesso schema del progetto.
 //
 // Uso:  const db = await creaDbVero();  ...  await db.close();
-// db.query(sql, params) restituisce { rows }, come il pool di pg in src/db.js.
+// db.query(sql, params) restituisce { rows, rowCount }, come il pool di pg in src/db.js.
 
 import { readdir, readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
@@ -28,7 +28,11 @@ export async function creaDbVero() {
   }
 
   return {
-    query: (sql, params) => pg.query(sql, params),
+    // PGlite chiama affectedRows quello che pg chiama rowCount.
+    query: async (sql, params) => {
+      const r = await pg.query(sql, params);
+      return { ...r, rowCount: r.affectedRows ?? null };
+    },
     exec: (sql) => pg.exec(sql),
     close: () => pg.close(),
   };

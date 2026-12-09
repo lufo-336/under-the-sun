@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { autentica, richiediRuolo } from '../auth.js';
-import { datiNonValidi, ErroreApi } from '../errori.js';
+import { ErroreApi } from '../errori.js';
+import { leggiId } from '../parametri.js';
 
 // US-14: l'admin legge i verbali delle assemblee con la sintesi dell'LLM.
 // GET /api/verbali      → elenco (id, data_assemblea, sintesi)
@@ -18,10 +19,7 @@ export function rotteVerbali({ db, config }) {
   });
 
   router.get('/:id', async (req, res) => {
-    const id = Number(req.params.id);
-if (!Number.isInteger(id) || id < 1 || id > 2147483647) {
-      throw datiNonValidi('Id del verbale non valido');
-    }
+    const id = leggiId(req.params.id, 'Id del verbale');
     const { rows } = await db.query(
       `SELECT id, to_char(data_assemblea, 'YYYY-MM-DD') AS data_assemblea, testo, sintesi
        FROM verbale WHERE id = $1`,

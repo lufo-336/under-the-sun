@@ -6,6 +6,7 @@ import assert from 'node:assert/strict';
 import bcrypt from 'bcryptjs';
 import request from 'supertest';
 import { creaApp } from '../src/app.js';
+import { gestoreErrori, troppeRichieste } from '../src/errori.js';
 
 const config = { jwtSegreto: 'segreto-di-test', jwtScadenza: '1h' };
 const hash = bcrypt.hashSync('prova1234', 4);
@@ -148,6 +149,28 @@ test("/api/verbali: solo l'admin, con elenco e dettaglio", async () => {
 test("/api/verbali/:id: 400 se l'id non è valido, 404 se non esiste", async () => {
   const admin = await tokenDi('admin@example.com');
   const h = { Authorization: `Bearer ${admin}` };
-  assert.equal((await request(app).get('/api/verbali/abc').set(h)).status, 400);
+  for (const id of ['abc', '0', '-1', '1.5', '1e3', '3000000000']) {
+    const res = await request(app).get(`/api/verbali/${id}`).set(h);
+    assert.equal(res.status, 400, `id ${id}`);
+    assert.deepEqual(res.body.errore, { codice: 'DATI_NON_VALIDI', messaggio: 'Id del verbale non valido' });
+  }
   assert.equal((await request(app).get('/api/verbali/999').set(h)).status, 404);
+});
+test('errori: troppeRichieste → 429 TROPPE_RICHIESTE con Retry-After intero, almeno 1', () => {
+  const risposta = () => {
+    const res = { intestazioni: {} };
+    res.set = (h) => { Object.assign(res.intestazioni, h); return res; };
+    res.status = (s) => { res.codiceHttp = s; return res; };
+    res.json = (corpo) => { res.corpo = corpo; return res; };
+    return res;
+  };
+  const res = risposta();
+  gestoreErrori(troppeRichieste('Troppe segnalazioni', 1799.2), {}, res, () => {});
+  assert.equal(res.codiceHttp, 429);
+  assert.equal(res.intestazioni['Retry-After'], '1800');
+  assert.deepEqual(res.corpo, { errore: { codice: 'TROPPE_RICHIESTE', messaggio: 'Troppe segnalazioni' } });
+
+  const subito = risposta();
+  gestoreErrori(troppeRichieste('x', -3), {}, subito, () => {});
+  assert.equal(subito.intestazioni['Retry-After'], '1');
 });

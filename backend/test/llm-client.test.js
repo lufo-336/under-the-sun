@@ -8,9 +8,9 @@ import { rispostaFinta } from '../src/servizi/llm/finto.js';
 
 const configOpenAi = {
   provider: 'openai',
-  baseUrl: 'https://api.mistral.ai/v1',
+  baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
   apiKey: 'chiave-segreta',
-  modello: 'mistral-small-latest',
+  modello: 'gemini-3.5-flash-lite',
   timeoutMs: 5000,
 };
 
@@ -32,10 +32,10 @@ test('openai: manda model, messages e temperature 0, e restituisce choices[0].me
 
   const testo = await llm.completa({ system: 'Sei utile', user: 'Ciao', maxTokens: 150 });
   assert.equal(testo, 'risposta testo');
-  assert.equal(chiamate[0].url, 'https://api.mistral.ai/v1/chat/completions');
+  assert.equal(chiamate[0].url, 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions');
   assert.equal(chiamate[0].opzioni.method, 'POST');
   assert.equal(chiamate[0].opzioni.headers.Authorization, 'Bearer chiave-segreta');
-  assert.equal(chiamate[0].body.model, 'mistral-small-latest');
+  assert.equal(chiamate[0].body.model, 'gemini-3.5-flash-lite');
   assert.equal(chiamate[0].body.temperature, 0);
   assert.equal(chiamate[0].body.max_tokens, 150);
   assert.deepEqual(chiamate[0].body.messages, [
@@ -43,6 +43,7 @@ test('openai: manda model, messages e temperature 0, e restituisce choices[0].me
     { role: 'user', content: 'Ciao' },
   ]);
   assert.equal('response_format' in chiamate[0].body, false);
+  assert.equal('reasoning_effort' in chiamate[0].body, false);
 
   await llm.completa({ system: 'Sys', user: 'Usr', json: true });
   assert.deepEqual(chiamate[1].body.response_format, { type: 'json_object' });
@@ -167,12 +168,13 @@ test('config: default finto senza variabili LLM, errori su configurazioni invali
   const cfg = leggiConfig(baseEnv);
   assert.deepEqual(cfg.llm, {
     provider: 'finto',
-    baseUrl: 'https://api.mistral.ai/v1',
+    baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
     apiKey: '',
-    modello: 'mistral-small-latest',
-    timeoutMs: 5000,
+    modello: 'gemini-3.5-flash-lite',
+    timeoutMs: 20000,
     batchTimeoutMs: 20000,
     batchPausaMs: 1200,
+    ragionamento: '',
   });
 
   const cfgVuoti = leggiConfig({
@@ -183,7 +185,7 @@ test('config: default finto senza variabili LLM, errori su configurazioni invali
     LLM_BATCH_PAUSA_MS: '',
   });
   assert.equal(cfgVuoti.llm.provider, 'finto');
-  assert.equal(cfgVuoti.llm.timeoutMs, 5000);
+  assert.equal(cfgVuoti.llm.timeoutMs, 20000);
   assert.equal(cfgVuoti.llm.batchTimeoutMs, 20000);
   assert.equal(cfgVuoti.llm.batchPausaMs, 1200);
 
@@ -207,6 +209,46 @@ test('config: default finto senza variabili LLM, errori su configurazioni invali
     assert.throws(
       () => leggiConfig({ ...baseEnv, LLM_TIMEOUT_MS: val }),
       /LLM_TIMEOUT_MS/,
+    );
+  }
+});
+
+test('openai: con ragionamento impostato manda reasoning_effort', async () => {
+  const corpi = [];
+  const fetchFinto = async (_url, opzioni) => {
+    corpi.push(JSON.parse(opzioni.body));
+    return {
+      ok: true,
+      status: 200,
+      headers: new Headers(),
+      async json() {
+        return { choices: [{ message: { content: '{}' } }] };
+      },
+    };
+  };
+  const llm = creaLlm({ ...configOpenAi, ragionamento: 'minimal' }, { fetch: fetchFinto });
+  await llm.completa({ system: 's', user: 'u', json: true });
+  assert.equal(corpi[0].reasoning_effort, 'minimal');
+  assert.deepEqual(corpi[0].response_format, { type: 'json_object' });
+});
+
+test('config: LLM_REASONING_EFFORT ammesso, vuoto o non valido', () => {
+  const baseEnv = { DATABASE_URL: 'postgres://u:p@localhost:5433/uts', JWT_SECRET: 'x' };
+  assert.equal(leggiConfig({ ...baseEnv, LLM_REASONING_EFFORT: 'minimal' }).llm.ragionamento, 'minimal');
+  assert.equal(leggiConfig({ ...baseEnv, LLM_REASONING_EFFORT: '' }).llm.ragionamento, '');
+  assert.throws(() => leggiConfig({ ...baseEnv, LLM_REASONING_EFFORT: 'massimo' }), /LLM_REASONING_EFFORT non valido/);
+});
+
+test('config: SEGNALAZIONI_MAX_ORA predefinito 5, intero positivo o errore', () => {
+  const baseEnv = { DATABASE_URL: 'postgres://u:p@localhost:5433/uts', JWT_SECRET: 'x' };
+  assert.equal(leggiConfig(baseEnv).segnalazioniMaxOra, 5);
+  assert.equal(leggiConfig({ ...baseEnv, SEGNALAZIONI_MAX_ORA: '' }).segnalazioniMaxOra, 5);
+  assert.equal(leggiConfig({ ...baseEnv, SEGNALAZIONI_MAX_ORA: '12' }).segnalazioniMaxOra, 12);
+  for (const val of ['0', '-1', '2.5', 'tanti']) {
+    assert.throws(
+      () => leggiConfig({ ...baseEnv, SEGNALAZIONI_MAX_ORA: val }),
+      /SEGNALAZIONI_MAX_ORA deve essere un numero/,
+      `valore ${val}`,
     );
   }
 });
