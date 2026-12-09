@@ -8,6 +8,7 @@ import { formatDateTime } from '../../utils/formatters'
 
 const stateOptions = [['aperta', 'Aperta'], ['in_corso', 'In corso'], ['chiusa', 'Chiusa']]
 const urgencyOptions = [['alta', 'Alta'], ['media', 'Media'], ['bassa', 'Bassa']]
+const dimensionePagina = 50
 const categoryOptions = [
   ['guasto_impianto', 'Guasto impianto'],
   ['bolletta_pagamenti', 'Bollette e pagamenti'],
@@ -62,6 +63,7 @@ export default function OperatoreSegnalazioniPage() {
   const [filters, setFilters] = useState({ stato: 'tutte', urgenza: 'tutte', categoria: 'tutte' })
   const [items, setItems] = useState([])
   const [totale, setTotale] = useState(0)
+  const [pagina, setPagina] = useState(1)
   const [caricamento, setCaricamento] = useState(true)
   const [errore, setErrore] = useState('')
   const [tentativo, setTentativo] = useState(0)
@@ -70,7 +72,7 @@ export default function OperatoreSegnalazioniPage() {
 
   useEffect(() => {
     let attivo = true
-    const query = {}
+    const query = { pagina }
     for (const chiave of ['stato', 'urgenza', 'categoria']) {
       if (filters[chiave] !== 'tutte') query[chiave] = filters[chiave]
     }
@@ -82,7 +84,13 @@ export default function OperatoreSegnalazioniPage() {
           throw new Error('La risposta del server per le segnalazioni non è valida.')
         }
         setItems(risposta.dati)
-        setTotale(Number(risposta.totale ?? risposta.dati.length))
+        const nuovoTotale = Number(risposta.totale ?? risposta.dati.length)
+        setTotale(nuovoTotale)
+        const ultimaPagina = Math.max(1, Math.ceil(nuovoTotale / dimensionePagina))
+        if (pagina > ultimaPagina) {
+          setPagina(ultimaPagina)
+          setCaricamento(true)
+        }
       })
       .catch((requestError) => {
         if (attivo) setErrore(messaggioErrore(requestError, 'Impossibile caricare le segnalazioni.'))
@@ -94,13 +102,20 @@ export default function OperatoreSegnalazioniPage() {
     return () => {
       attivo = false
     }
-  }, [filters, tentativo])
+  }, [filters, pagina, tentativo])
 
   const cambiaFiltro = (campo, valore) => {
     if (filters[campo] === valore) return
     setCaricamento(true)
     setErrore('')
+    setPagina(1)
     setFilters((prev) => ({ ...prev, [campo]: valore }))
+  }
+
+  const cambiaPagina = (nuovaPagina) => {
+    setCaricamento(true)
+    setErrore('')
+    setPagina(nuovaPagina)
   }
 
   const ricarica = () => {
@@ -154,6 +169,30 @@ export default function OperatoreSegnalazioniPage() {
 
       {!caricamento && !errore && (
         <p className="text-xs text-muted-foreground tabular-nums">{totale} segnalazioni</p>
+      )}
+
+      {!caricamento && !errore && totale > dimensionePagina && (
+        <nav aria-label="Paginazione segnalazioni" className="flex items-center justify-between gap-3">
+          <button
+            type="button"
+            disabled={pagina === 1}
+            onClick={() => cambiaPagina(pagina - 1)}
+            className="h-9 rounded-lg border border-border px-3 text-sm font-semibold text-foreground transition hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            Precedente
+          </button>
+          <span className="text-sm tabular-nums text-muted-foreground">
+            Pagina {pagina} di {Math.ceil(totale / dimensionePagina)}
+          </span>
+          <button
+            type="button"
+            disabled={pagina >= Math.ceil(totale / dimensionePagina)}
+            onClick={() => cambiaPagina(pagina + 1)}
+            className="h-9 rounded-lg border border-border px-3 text-sm font-semibold text-foreground transition hover:bg-muted disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            Successiva
+          </button>
+        </nav>
       )}
 
       <div className="space-y-4">

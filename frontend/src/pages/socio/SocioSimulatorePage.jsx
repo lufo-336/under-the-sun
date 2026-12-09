@@ -17,7 +17,7 @@ const messaggioErrore = (errore) => {
 
 export default function SocioSimulatorePage() {
   const [form, setForm] = useState({
-    consumo_annuo_kwh: 3200,
+    consumo_annuo_kwh: '',
     quota_spostata_ore_diurne_pct: 20
   })
   const [risultato, setRisultato] = useState(null)
@@ -29,7 +29,10 @@ export default function SocioSimulatorePage() {
     let attivo = true
 
     const timer = setTimeout(() => {
-      socioService.simulazione(form)
+      const input = { ...form }
+      if (input.consumo_annuo_kwh === '') delete input.consumo_annuo_kwh
+
+      socioService.simulazione(input)
         .then((risposta) => {
           if (attivo) setRisultato(risposta)
         })
@@ -49,8 +52,11 @@ export default function SocioSimulatorePage() {
 
   const handleChange = (event) => {
     const { name, value } = event.target
-    const numericValue = Number(value)
-    setForm((prev) => ({ ...prev, [name]: Number.isFinite(numericValue) ? numericValue : 0 }))
+    const numericValue = name === 'consumo_annuo_kwh' && value === '' ? '' : Number(value)
+    setForm((prev) => ({
+      ...prev,
+      [name]: numericValue === '' ? '' : Number.isFinite(numericValue) ? numericValue : 0
+    }))
     setCaricamento(true)
     setErrore('')
   }
@@ -99,6 +105,7 @@ export default function SocioSimulatorePage() {
               onChange={handleChange}
               className="h-11 rounded-xl border border-input bg-background px-3 text-base tabular-nums"
             />
+            <span className="text-xs text-muted-foreground">Lascia vuoto per usare il consumo reale associato al tuo profilo.</span>
           </label>
           <div className="space-y-4">
             <div className="flex items-end justify-between gap-3">
