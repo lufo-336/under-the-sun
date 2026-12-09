@@ -58,13 +58,13 @@
   "kwh_consumati": 2710.4,
   "kwh_condivisi": 812.9,
   "incentivo_eur": 97.55,
-  "co2_evitata_kg": 0.0,
+  "co2_evitata_kg": 336.0,
   "mesi": [
-    { "mese": "2026-01", "kwh_consumati": 260.1, "kwh_condivisi": 31.2, "incentivo_eur": 3.74, "co2_evitata_kg": 0.0 }
+    { "mese": "2026-01", "kwh_consumati": 260.1, "kwh_condivisi": 31.2, "incentivo_eur": 3.74, "co2_evitata_kg": 12.9 }
   ]
 }
 ```
-> I valori numerici sono di forma, non realistici (CO2 a 0 finché il team dati non fissa il fattore ISPRA).
+> I valori numerici sono di forma, non realistici. CO2 del socio = `kwh_condivisi` × `fattore_co2_kg_kwh` (tabella `parametro`, 0,4133 kg/kWh, ISPRA): il batch la scrive già in `ripartizione_mensile`.
 > `anno` è facoltativo (default: l'anno in corso) e deve essere tra 2000 e 2100, altrimenti 400. Mesi in UTC. `kwh_consumati` conta solo le ore da `data_adesione` del socio in poi (il mese di adesione è parziale, i mesi precedenti non compaiono). Un mese compare se ha consumi o ripartizione; `kwh_condivisi`, `incentivo_eur` e `co2_evitata_kg` sono `null` nei mesi che il batch non ha ancora calcolato (e nei totali, se nessun mese è calcolato).
 
 ```jsonc
@@ -180,10 +180,11 @@
 {
   "anno": 2026, "soci": 240, "impianti": 8, "kwp_totali": 950.0,
   "kwh_prodotti": 1100000.0, "kwh_condivisi": 640000.0,
-  "incentivo_eur": 76800.0, "co2_evitata_kg": 0.0,
+  "incentivo_eur": 76800.0, "co2_evitata_kg": 454630.0,
   "anomalie_aperte": 2, "segnalazioni_aperte": 17
 }
 ```
+> **CO2 della comunità** (decisione del team dati, #19): `co2_evitata_kg` = `kwh_prodotti` (produzione totale degli impianti nell'anno) × `fattore_co2_kg_kwh`, **non** la somma della CO2 dei soci in `ripartizione_mensile`: tutta l'energia rinnovabile prodotta evita emissioni, non solo quella condivisa. Gli altri totali (`kwh_condivisi`, `incentivo_eur`) restano la somma dei soci. Energia, incentivo e CO2 si riferiscono all'anno solare `anno` (1 gen – 31 dic, UTC); `soci`, `impianti`, `kwp_totali`, `anomalie_aperte` e `segnalazioni_aperte` sono lo stato attuale. Per confronto, sull'esercizio nov 2025 – ott 2026 del dataset completo la regola dà circa 508 t invece delle 220 della somma dei soci.
 
 ```jsonc
 // GET /api/comunita/energia?da=2026-06-01&a=2026-06-02&granularita=ora → 200
