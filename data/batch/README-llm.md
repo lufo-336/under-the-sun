@@ -73,6 +73,7 @@ Il prompt della classificazione **non** sta qui: è quello del backend.
    python batch/classifica_llm.py valuta --set test --conferma-test
    ```
    Dopo aver visto il risultato sul test, il prompt non si cambia più: altrimenti la misura non vale.
+   Anche `--set tutte` comprende il test, quindi chiede `--conferma-test` come `--set test`.
 6. **Proponi il prompt** con una Pull Request che modifica `backend/prompts/classifica-segnalazione.txt` (Issue #19), con i numeri del report.
 
 ## Esiti di ogni segnalazione
@@ -118,7 +119,7 @@ Per provare un altro modello Gemini senza cambiare il backend: `--modello NOME`.
 ```
 python batch/classifica_llm.py sintesi
 ```
-Riassume gli 8 verbali con `prompt/sintesi_sistema.md`. Il backend non la fa ancora (US-14): quando la farà, il prompt andrà in `backend/prompts/`.
+Riassume gli 8 verbali con `prompt/sintesi_sistema.md`. Come per le segnalazioni, email, telefoni, IBAN, codici fiscali e POD vengono oscurati prima di mandare il testo. Il backend non la fa ancora (US-14): quando la farà, il prompt andrà in `backend/prompts/`.
 
 ## Cosa contiene il report
 `valuta` scrive `data/output/llm/report_....md` con:

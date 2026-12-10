@@ -98,6 +98,7 @@ class Stato:
     richieste = []  # (percorso, Authorization, corpo)
     per_id = Counter()
     errori_200 = 0  # quante risposte 200 con un errore e senza choices, come fa a volte OpenRouter
+    contenuti_nulli = 0  # quante risposte 200 con content null
 
 
 def risposta_modello(contenuto, fine="stop"):
@@ -149,6 +150,10 @@ class Finto(BaseHTTPRequestHandler):
         if Stato.errori_200:
             Stato.errori_200 -= 1
             return self.manda(200, {"error": {"code": 502, "message": "Provider returned error"}})
+
+        if Stato.contenuti_nulli:
+            Stato.contenuti_nulli -= 1
+            return self.manda(200, risposta_modello(None))
 
         utente = corpo["messages"][-1]["content"]
         if "<segnalazione>" not in utente:  # sintesi di un verbale
@@ -229,6 +234,8 @@ def prove_unitarie(m):
     ]
     for testo, atteso in casi:
         verifica(m.maschera_dati_personali(testo) == atteso, f"maschera: {testo!r}")
+    verifica(m.in_ms(m.percentile([0, 0, 0], 0.9)) == 0 and m.in_ms(m.percentile([], 0.9)) == "—",
+             "tempi: 0 ms si stampa come 0, una lista vuota come —")
 
     impianti = [{"id": "1", "nome": "Tetto municipio San Secondo", "comune": "San Secondo di Pinerolo"},
                 {"id": "7", "nome": "Capannone agricolo Cavour", "comune": "Cavour"},
@@ -332,7 +339,7 @@ def main():
         etichette = [[i, *vere, set_] for i, _, _, _, vere, set_, _ in SEGNALAZIONI]
         scrivi(dati, "segnalazione_etichette_sviluppo", col_et, [e for e in etichette if e[-1] == "sviluppo"])
         scrivi(dati, "verbale", ["id", "data_assemblea", "testo", "sintesi"],
-               [[1, "2026-01-22", "Verbale di prova. Prodotti 10 kWh.", ""]])
+               [[1, "2026-01-22", "Verbale di prova. Prodotti 10 kWh. Scrivere a mario.rossi@example.com.", ""]])
 
         amb = {**os.environ, "LLM_BASE_URL": f"http://127.0.0.1:{porta}/v1beta/openai", "LLM_MODEL": MODELLO,
                "LLM_API_KEY": CHIAVE, "LLM_REASONING_EFFORT": "minimal", "LLM_BATCH_PAUSA_MS": "0",
@@ -458,13 +465,17 @@ def main():
         # Server giù: 5 segnalazioni di fila senza risposta → si ferma; rilanciato riprova solo quelle
         uscita3 = tmp / "uscita3"
         base3 = [*base[:2], "--uscita", str(uscita3), *base[4:]]
-        Stato.modo = "errore_server"
+        prima = len(Stato.richieste)
         codice, out = lancia("classifica", *base3, "--set", "tutte", ambiente=amb)
+        verifica(codice == 2 and "--conferma-test" in out and len(Stato.richieste) == prima
+                 and not uscita3.exists(), "--set tutte senza --conferma-test si ferma prima di ogni richiesta")
+        Stato.modo = "errore_server"
+        codice, out = lancia("classifica", *base3, "--set", "tutte", "--conferma-test", ambiente=amb)
         file_tutte = next(uscita3.glob("classificazione_*_tutte_*.csv"))
         verifica(codice == 1 and [r["esito"] for r in leggi(file_tutte)] == ["errore"] * 5,
                  "si ferma dopo 5 segnalazioni di fila senza risposta")
         Stato.modo = "normale"
-        codice, out = lancia("classifica", *base3, "--set", "tutte", ambiente=amb)
+        codice, out = lancia("classifica", *base3, "--set", "tutte", "--conferma-test", ambiente=amb)
         finali = {int(r["segnalazione_id"]): r["esito"] for r in leggi(file_tutte)}
         verifica(codice == 0 and len(finali) == 9 and "errore" not in finali.values(),
                  "rilanciato, riprova le segnalazioni rimaste senza risposta")
@@ -505,6 +516,26 @@ def main():
         sintesi = next(uscita.glob("sintesi_*.csv")).read_text(encoding="utf-8")
         verifica(codice == 0 and "Decisioni:" in sintesi and "response_format" not in Stato.richieste[-1][2],
                  "sintesi del verbale salvata, senza formato JSON")
+        testo_verbale = Stato.richieste[-1][2]["messages"][1]["content"]
+        verifica("mario.rossi@example.com" not in testo_verbale and "[EMAIL]" in testo_verbale,
+                 "sintesi: i dati personali del verbale vengono oscurati come nelle segnalazioni")
+
+        # content null: come nel backend non è una risposta del modello, si riprova al rilancio
+        uscita5 = tmp / "uscita5"
+        base5 = [*base[:2], "--uscita", str(uscita5), *base[4:]]
+        Stato.contenuti_nulli = 1
+        codice, out = lancia("classifica", *base5, "--limite", "1", ambiente=amb)
+        file5 = next(uscita5.glob("classificazione_*.csv"))
+        verifica(codice == 0 and [r["esito"] for r in leggi(file5)] == ["errore"],
+                 "content null: esito errore, non risposta non valida")
+        codice, out = lancia("classifica", *base5, "--limite", "1", ambiente=amb)
+        verifica(codice == 0 and [r["esito"] for r in leggi(file5)] == ["errore", "ok"],
+                 "content null: al rilancio la segnalazione si riprova")
+
+        # valuta --file con un nome sbagliato si ferma invece di scrivere un report allo 0%
+        codice, out = lancia("valuta", *base, "--set", "sviluppo", "--file", str(tmp / "non-esiste.csv"),
+                             ambiente=amb)
+        verifica(codice == 2 and "non esiste" in out, "valuta --file con un file che non c'è si ferma")
 
         # Errori di configurazione spiegati
         codice, out = lancia("classifica", *base, ambiente={**amb, "LLM_API_KEY": ""})

@@ -351,7 +351,11 @@ def http_json(metodo, url, corpo=None, chiave=None, timeout=60):
         with urllib.request.urlopen(richiesta, timeout=timeout) as risposta:
             stato, testa, grezzo = risposta.status, risposta.headers, risposta.read()
     except urllib.error.HTTPError as e:
-        stato, testa, grezzo = e.code, e.headers, e.read()
+        stato, testa = e.code, e.headers
+        try:
+            grezzo = e.read()
+        except (http.client.HTTPException, OSError):  # connessione caduta mentre arriva l'errore
+            grezzo = b""
     except (urllib.error.URLError, http.client.HTTPException, OSError) as e:
         motivo = getattr(e, "reason", e)
         testo = "tempo scaduto" if isinstance(motivo, TimeoutError) else f"connessione non riuscita ({motivo})"
@@ -457,6 +461,12 @@ class Client:
 
             scelta = (dati.get("choices") or [{}])[0]
             contenuto = (scelta.get("message") or {}).get("content")
+            if not isinstance(contenuto, str):
+                # Il backend (client.js) lo tratta come errore: la segnalazione resta senza classificazione
+                # e npm run classifica la riprova. Qui diventa esito "errore", che si riprova al rilancio.
+                return {"errore": "risposta senza contenuto testuale", "tentativi": tentativo,
+                        "motivo_fine": scelta.get("finish_reason") or "", "modello": dati.get("model") or "",
+                        "durata_ms": durata}
             return {"contenuto": contenuto, "motivo_fine": scelta.get("finish_reason") or "",
                     "modello": dati.get("model") or "", "durata_ms": durata, "tentativi": tentativo}
         return {"errore": ultimo, "tentativi": TENTATIVI_TRASPORTO}
@@ -557,9 +567,9 @@ def carica_contesto(args):
 
 def ids_del_set(args, ctx):
     """Le segnalazioni da classificare e valutare, in ordine di id. Stessa funzione per classifica e valuta."""
-    if args.set == "test" and not args.conferma_test:
-        raise Errore("Il set di test si usa una volta sola, alla fine: aggiungi --conferma-test "
-                     "quando il prompt è definitivo.")
+    if args.set in ("test", "tutte") and not args.conferma_test:  # anche "tutte" contiene il test
+        raise Errore(f"--set {args.set} comprende il set di test, che si usa una volta sola, alla fine: "
+                     "aggiungi --conferma-test quando il prompt è definitivo.")
     if args.set == "sviluppo":  # gli esempi del prompt non contano: il modello ha già la risposta
         ids = [i for i in ctx.sviluppo if i not in ctx.esempi]
     elif args.set == "test":
@@ -701,6 +711,10 @@ def pct(a, b):
     return f"{100 * a / b:.1f}%" if b else "—"
 
 
+def in_ms(valore):
+    return "—" if valore is None else valore
+
+
 def percentile(valori, quota):
     ordinati = sorted(valori)
     return ordinati[max(0, math.ceil(quota * len(ordinati)) - 1)] if ordinati else None
@@ -715,6 +729,8 @@ def cmd_valuta(args):
     ids = ids_del_set(args, ctx)
     if args.file:
         file_in = Path(args.file)
+        if not file_in.is_file():
+            raise Errore(f"--file: {file_in} non esiste.")
     else:
         file_in = percorso_classificazione(uscita, cfg, args.set, ctx.impronta)
         if not file_in.exists():
@@ -804,7 +820,7 @@ def cmd_valuta(args):
         "## Esiti delle richieste\n",
         tabella(["Esito", "Segnalazioni", "Quota"], [[e, esiti[e], pct(esiti[e], n)] for e in nomi_esiti if esiti[e]]),
         f"\nTempi di risposta: mediana {round(statistics.median(durate)) if durate else '—'} ms, "
-        f"90° percentile {percentile(durate, 0.9) or '—'} ms, massimo {max(durate) if durate else '—'} ms. "
+        f"90° percentile {in_ms(percentile(durate, 0.9))} ms, massimo {in_ms(max(durate, default=None))} ms. "
         f"Risposte arrivate al primo tentativo: {pct(al_primo, n)} (le altre dopo un tempo scaduto, un errore "
         "del server o un limite di richieste).\n",
         "## Risultati\n",
@@ -855,7 +871,7 @@ def cmd_sintesi(args):
     client = apri_client(cfg, uscita)
     try:
         for v in verbali:
-            risposta = client.chiedi(sistema, v["testo"], 1500, json_mode=False)
+            risposta = client.chiedi(sistema, maschera_dati_personali(v["testo"]), 1500, json_mode=False)
             testo = risposta.get("contenuto")
             if "errore" in risposta or not isinstance(testo, str) or not testo.strip() \
                     or risposta["motivo_fine"] == "length":
@@ -891,7 +907,7 @@ def main():
                                                                           "del backend)")
         if con_set:
             p.add_argument("--set", choices=["sviluppo", "test", "tutte"], default="sviluppo")
-            p.add_argument("--conferma-test", action="store_true", help="obbligatorio per usare il set di test")
+            p.add_argument("--conferma-test", action="store_true", help="obbligatorio per --set test e --set tutte")
             p.add_argument("--limite", type=int, help="solo le prime N segnalazioni del set, in ordine di id")
 
     p = sotto.add_parser("modelli", help="elenca i modelli disponibili")
