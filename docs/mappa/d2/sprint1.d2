@@ -1,4 +1,4 @@
-# Grafo dipendenze Sprint 1 (11 Issue: #11-#20 e #25) verso la tappa interna del 4 dic · stato al 9 dic
+# Grafo dipendenze Sprint 1 (11 Issue: #11-#20 e #25) verso la tappa interna del 4 dic · stato al 10 dic
 ...@tema
 
 direction: down
@@ -13,7 +13,7 @@ base: "Fondamenta Sprint 0 · stato attuale" {
   pr23: "PR #23 · Frontend\n(su main · 25 nov)" {class: fatto}
 }
 
-chiusura: "Chiusura Sprint 0 · stato al 9 dic" {
+chiusura: "Chiusura Sprint 0 · stato al 10 dic" {
   class: area
   label.near: top-left
   i11: "#11 · Luca\ncheck CI obbligatori\nsu main · chiusa 30 nov" {
@@ -79,8 +79,8 @@ lavoro: "Sviluppo Sprint 1 · in parallelo" {
   qa: "QA & Backend · Geoffrey" {
     class: sottoarea
     label.near: top-left
-    i20: "#20 · QA e Compose\nreview #10 · prova #23\nfrontend in Compose" {
-      class: sprint1
+    i20: "#20 · QA e Compose\nreview #10 · prova #23\nchiusa 9 dic (PR #46)" {
+      class: fatto
       link: "https://github.com/lufo-336/under-the-sun/issues/20"
     }
     i25: "#25 · US-14 · verbali\nGET /api/verbali e /:id\nchiusa 27 nov" {
@@ -115,7 +115,7 @@ lavoro: "Sviluppo Sprint 1 · in parallelo" {
   }
 }
 
-sal2: "Tappa interna · ven 4 dic (SAL 2: nuova data da fissare)\nlogin → dashboard con dati veri → segnalazione classificata + dataset 2 anni e primi modelli" {
+sal2: "Tappa interna · ven 4 dic (SAL col cliente a gennaio 2027)\nlogin → dashboard con dati veri → segnalazione classificata + frontend in Compose (#46) + dataset 2 anni" {
   class: sprint2
   style.bold: true
 }
@@ -129,7 +129,7 @@ chiusura.i11 -> lavoro.be.i14: {class: f-fatto}
 chiusura.i11 -> lavoro.be.i16: {class: f-fatto}
 chiusura.i12 -> lavoro.fe.i15: {class: f-fatto}
 chiusura.i12 -> lavoro.fe.i17: {class: f-fatto}
-chiusura.i12 -> lavoro.qa.i20: {class: f-sprint1}
+chiusura.i12 -> lavoro.qa.i20: {class: f-fatto}
 
 lavoro.be.i14 -> lavoro.fe.i15: {class: f-fatto}
 lavoro.be.i16 -> lavoro.fe.i17: {class: f-fatto}
@@ -137,7 +137,7 @@ lavoro.td.i19 -> lavoro.be.i16: {class: f-sprint1}
 
 lavoro.fe.i15 -> sal2: {class: f-fatto}
 lavoro.fe.i17 -> sal2: {class: f-fatto}
-lavoro.qa.i20 -> sal2: {class: f-sprint1}
+lavoro.qa.i20 -> sal2: {class: f-fatto}
 lavoro.qa.i25 -> lavoro.qa.pr28: {class: f-fatto}
 lavoro.be.i14 -> lavoro.be.pr32: {class: f-fatto}
 lavoro.be.i16 -> lavoro.be.pr35: {class: f-fatto}

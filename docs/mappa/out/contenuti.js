@@ -17,23 +17,23 @@ window.UTS_DATA = {
     { date: 'ven 6 nov', title: '1 · Kickoff', desc: 'Creazione del repo su brief Buby Green; due team: WSA e data analyst', stato: 'fatto' },
     { date: '6 → 23 nov', title: '2 · Sprint 0 · Fondamenta', desc: 'Bozza docs 6 nov · piano v0.1 13 nov · DB in Docker 16 nov · campione dati 19 nov · backend, mappa e Pages 23 nov', stato: 'fatto' },
     { date: 'lun 23 nov', title: '3 · SAL 1 · schema e API congelati', desc: 'Schema e contratto API congelati; #6, #8, #9 su main (presentazione rimandata)', stato: 'fatto' },
-    { date: '23 nov → 4 dic', title: '4 · Sprint 1 (in corso)', desc: '11 Issue, 9 chiuse · unite CI, login, verbali, area socio (#32, #36, #37), dataset 2 anni (#34), DB relazionale (#24), segnalazioni LLM (#35, #38, #41), lista impianti (#30) e pagine del socio collegate (#31) · aperte #19 e #20', stato: 'sprint1', link: 'sprint1' },
+    { date: '23 nov → 4 dic', title: '4 · Sprint 1', desc: '11 Issue, 10 chiuse · unite CI, login, verbali, area socio (#32, #36, #37), dataset 2 anni (#34), DB relazionale (#24), segnalazioni LLM (#35, #38, #41), lista impianti (#30), pagine del socio (#31) e frontend in Compose (#46, chiude #20) · aperta solo #19', stato: 'sprint1', link: 'sprint1' },
     { date: 'ven 27 nov', title: '5 · Mini SAL col cliente', desc: 'Svolto; unica richiesta del cliente: segnalazioni solo dentro il portale, niente email', stato: 'fatto' },
-    { date: 'ven 4 dic', title: '6 · Tappa interna', desc: 'Dataset 2 anni, modelli, classificazione testi (il SAL 2 avrà una nuova data)', stato: 'sprint1' },
-    { date: '4 → 14 dic', title: '7 · Sprint 2', desc: 'Tutte le pagine, simulatore, batch e operatore/admin', stato: 'sprint2' },
-    { date: 'ven 18 dic', title: '8 · SAL finale col cliente', desc: 'Prototipo con le 5 storie complete', stato: 'sprint2' },
-    { date: 'gennaio 2027', title: '9 · Presentazione finale', desc: '2–3 lezioni di rifinitura, presentazione nell\'ultima', stato: 'sprint2' }
+    { date: 'ven 4 dic', title: '6 · Tappa interna', desc: 'Dataset 2 anni, classificazione testi e prototipo Sprint 1 su main (il SAL col cliente passa a gennaio 2027)', stato: 'fatto' },
+    { date: '4 → 14 dic', title: '7 · Sprint 2 (in corso)', desc: 'Tutte le pagine, simulatore, batch e operatore/admin (PR #48 unita; #44, #45, #47, #49, #50 in revisione)', stato: 'sprint2' },
+    { date: 'gennaio 2027', title: '8 · SAL finale col cliente', desc: 'Prototipo con le 5 storie complete (a gennaio 2027)', stato: 'sprint2' },
+    { date: 'gennaio 2027', title: '9 · Presentazione finale', desc: '2–3 lezioni di rifinitura, presentazione nell\'ultima lezione', stato: 'sprint2' }
   ],
 
   views: {
     generale: {
       title: 'UnderTheSun — Architettura della piattaforma',
-      subtitle: 'Portale della <strong>Comunità Energetica Rinnovabile Buby Green</strong> · team <strong>PlusUltra</strong> · stato al <strong>9 dicembre 2026</strong>. Clicca qualunque blocco nel diagramma qui sotto per aprirne i dettagli con zoom-in.',
+      subtitle: 'Portale della <strong>Comunità Energetica Rinnovabile Buby Green</strong> · team <strong>PlusUltra</strong> · stato al <strong>10 dicembre 2026</strong>. Clicca qualunque blocco nel diagramma qui sotto per aprirne i dettagli con zoom-in.',
       badges: [
-        { cls: 'fatto', text: '27 PR unite su main · ultime #31 (dashboard e segnalazioni socio), #41 e #42, 9 dic' },
-        { cls: 'revisione', text: 'Nessuna PR aperta' },
-        { cls: 'sprint1', text: 'Sprint 1 · 11 Issue, 9 chiuse · aperte #19 (dati) e #20 (Compose)' },
-        { cls: 'sprint2', text: 'Sprint 2 · 4 → 14 dic' }
+        { cls: 'fatto', text: '30 PR unite su main · ultime #46 (frontend in Compose, 9 dic) e #48 (script simulatore e numeri, 10 dic)' },
+        { cls: 'revisione', text: '5 PR in revisione: #44, #45 (approvata, dopo #44), #47, #49, #50' },
+        { cls: 'sprint1', text: 'Sprint 1 · 11 Issue, 10 chiuse · aperta solo #19 (dati)' },
+        { cls: 'sprint2', text: 'Sprint 2 · 4 → 14 dic · SAL e presentazione a gennaio 2027' }
       ],
       diagrams: [
         {
@@ -199,14 +199,16 @@ SELECT setval(pg_get_serial_sequence('anomalia', 'id'), max(id)) FROM anomalia;`
 
     backend: {
       title: 'Backend · Node 22 + Express 5 + pg',
-      subtitle: 'Scheletro <strong>unito su main</strong> (PR #9 di <strong>Stefano (@stefanospadaccini-888)</strong>, merge <code>c0adefd</code>): Express <code>^5.3.0</code>, <code>pg ^8.23.1</code>, <code>jsonwebtoken ^9.0.3</code>, <code>bcryptjs ^3.0.3</code>, <strong>10 endpoint su main</strong> e <strong>120 test</strong> verdi. Dal 27 nov <code>/api/verbali</code> (PR #28 di <strong>Geoffrey (@geoffreyagwasim)</strong>); dal 30 nov al 2 dic l\'area socio <code>/api/me/riepilogo</code> e <code>/api/me/consumi</code> (PR #32, #36, #37 di <strong>Stefano (@stefanospadaccini-888)</strong>); dal 3 dic le segnalazioni classificate dall\'LLM (PR #35 di <strong>Luca (@lufo-336)</strong>), dal 7 dic con Gemini e classificazione in sottofondo (PR #38). Dal 9 dic al massimo 5 segnalazioni all\'ora per socio (PR #41) e la funzione comune <code>leggiId</code> per gli id nell\'URL (PR #42), tutte e due di <strong>Stefano (@stefanospadaccini-888)</strong>.',
+      subtitle: 'Scheletro <strong>unito su main</strong> (PR #9 di <strong>Stefano (@stefanospadaccini-888)</strong>, merge <code>c0adefd</code>): Express <code>^5.3.0</code>, <code>pg ^8.23.1</code>, <code>jsonwebtoken ^9.0.3</code>, <code>bcryptjs ^3.0.3</code>, <strong>10 endpoint su main</strong> e <strong>120 test</strong> verdi. Dal 27 nov <code>/api/verbali</code> (PR #28 di <strong>Geoffrey (@geoffreyagwasim)</strong>); dal 30 nov al 2 dic l\'area socio <code>/api/me/riepilogo</code> e <code>/api/me/consumi</code> (PR #32, #36, #37 di <strong>Stefano (@stefanospadaccini-888)</strong>); dal 3 dic le segnalazioni classificate dall\'LLM (PR #35 di <strong>Luca (@lufo-336)</strong>), dal 7 dic con Gemini e classificazione in sottofondo (PR #38). Dal 9 dic al massimo 5 segnalazioni all\'ora per socio (PR #41) e la funzione comune <code>leggiId</code> per gli id nell\'URL (PR #42), tutte e due di <strong>Stefano (@stefanospadaccini-888)</strong>. In revisione la <strong>PR #44</strong> di <strong>Mirko (@mirkodivincenzo)</strong> con gli endpoint Sprint 2.',
       badges: [
         { cls: 'fatto', text: 'Su main: 10 endpoint · 120 test (anche su PostgreSQL vero con PGlite)' },
         { cls: 'fatto', text: 'Issue #14, #16, #25 e #40 chiuse' },
-        { cls: 'fatto', text: 'PR #38 (Gemini), #41 (limite 429) e #42 (leggiId) unite' }
+        { cls: 'fatto', text: 'PR #38 (Gemini), #41 (limite 429) e #42 (leggiId) unite' },
+        { cls: 'revisione', text: 'PR #44 in revisione: endpoint Sprint 2 (impianti, anomalie, segnalazioni, comunità, soci, simulatore)' }
       ],
       links: [
         { label: 'PR #9 su GitHub ↗', href: 'https://github.com/lufo-336/under-the-sun/pull/9' },
+        { label: 'PR #44 (Sprint 2, in revisione) ↗', href: 'https://github.com/lufo-336/under-the-sun/pull/44', secondary: true },
         { label: 'PR #28 (verbali, unita) ↗', href: 'https://github.com/lufo-336/under-the-sun/pull/28', secondary: true },
         { label: 'PR #37 (consumi socio) ↗', href: 'https://github.com/lufo-336/under-the-sun/pull/37', secondary: true },
         { label: 'PR #35 (segnalazioni LLM) ↗', href: 'https://github.com/lufo-336/under-the-sun/pull/35', secondary: true },
@@ -231,7 +233,8 @@ SELECT setval(pg_get_serial_sequence('anomalia', 'id'), max(id)) FROM anomalia;`
           { date: '30 nov → 3 dic', who: 'Luca (@lufo-336)', what: 'Modulo LLM, <code>GET</code> / <code>POST /api/me/segnalazioni</code>, filtro dei dati personali e comando <code>npm run classifica</code>; approvata da Stefano (@stefanospadaccini-888) e unita il 3 dic (<code>aaf6f2b</code>), chiude #16', ref: 'PR #35', href: 'https://github.com/lufo-336/under-the-sun/pull/35', stato: 'fatto' },
           { date: '3 → 7 dic', who: 'Luca (@lufo-336)', what: 'Gemini come fornitore LLM e classificazione in sottofondo: il <code>POST</code> risponde subito', ref: 'PR #38', href: 'https://github.com/lufo-336/under-the-sun/pull/38', stato: 'fatto' },
           { date: '7 → 9 dic', who: 'Stefano (@stefanospadaccini-888)', what: 'Al massimo 5 segnalazioni all\'ora per socio, poi 429 <code>TROPPE_RICHIESTE</code> con <code>Retry-After</code> (chiude #40)', ref: 'PR #41', href: 'https://github.com/lufo-336/under-the-sun/pull/41', stato: 'fatto' },
-          { date: '7 → 9 dic', who: 'Stefano (@stefanospadaccini-888)', what: 'Funzione comune <code>leggiId</code> per gli id nell\'URL, usata da <code>GET /api/verbali/:id</code>', ref: 'PR #42', href: 'https://github.com/lufo-336/under-the-sun/pull/42', stato: 'fatto' }
+          { date: '7 → 9 dic', who: 'Stefano (@stefanospadaccini-888)', what: 'Funzione comune <code>leggiId</code> per gli id nell\'URL, usata da <code>GET /api/verbali/:id</code>', ref: 'PR #42', href: 'https://github.com/lufo-336/under-the-sun/pull/42', stato: 'fatto' },
+          { date: '9 dic', who: 'Mirko (@mirkodivincenzo)', what: 'Endpoint Sprint 2 del backend: impianti, anomalie, segnalazioni dell\'operatore, comunità, soci e simulatore (in revisione)', ref: 'PR #44', href: 'https://github.com/lufo-336/under-the-sun/pull/44', stato: 'revisione' }
         ]
       },
       table: {
@@ -244,10 +247,10 @@ SELECT setval(pg_get_serial_sequence('anomalia', 'id'), max(id)) FROM anomalia;`
           ['<span class="badge fatto">Su main</span>', '<code>GET /api/verbali</code> · <code>GET /api/verbali/:id</code>', 'admin', 'Geoffrey (@geoffreyagwasim) · Issue #25 · PR #28 (US-14)'],
           ['<span class="badge fatto">Su main</span>', '<code>GET /api/me/riepilogo</code> · <code>GET /api/me/consumi</code>', 'socio', 'Stefano (@stefanospadaccini-888) · Issue #14 · PR #32, #36, #37 (US-02)'],
           ['<span class="badge fatto">Su main</span>', '<code>GET</code> / <code>POST /api/me/segnalazioni</code>', 'socio', 'Luca (@lufo-336) · Issue #16 · PR #35 (US-05 + LLM) · PR #38 (Gemini) · PR #41 (limite 5/ora)'],
-          ['<span class="badge sprint2">Sprint 2</span>', '<code>POST /api/me/simulazione</code>', 'socio', 'Stefano (@stefanospadaccini-888) · US-04'],
-          ['<span class="badge sprint2">Sprint 2</span>', '<code>GET /api/impianti/:id</code> · <code>/api/impianti/:id/produzione</code> · <code>GET</code> / <code>PATCH /api/anomalie</code>', 'operatore, admin', 'Stefano (@stefanospadaccini-888) · US-06, US-07'],
-          ['<span class="badge sprint2">Sprint 2</span>', '<code>GET</code> / <code>PATCH /api/segnalazioni</code> · <code>GET /api/comunita/kpi</code> · <code>/api/comunita/energia</code>', 'operatore, admin', 'Stefano (@stefanospadaccini-888) · US-08, US-09'],
-          ['<span class="badge sprint2">Sprint 2</span>', '<code>GET /api/soci</code> · <code>GET /api/soci/:id/riepilogo</code>', 'admin', 'Stefano (@stefanospadaccini-888) · /api/soci']
+          ['<span class="badge revisione">In revisione</span>', '<code>POST /api/me/simulazione</code>', 'socio', 'Mirko (@mirkodivincenzo) · <a href="https://github.com/lufo-336/under-the-sun/pull/44" target="_blank" rel="noopener">PR #44</a> in revisione (US-04)'],
+          ['<span class="badge revisione">In revisione</span>', '<code>GET /api/impianti/:id</code> · <code>/api/impianti/:id/produzione</code> · <code>GET</code> / <code>PATCH /api/anomalie</code>', 'operatore, admin', 'Mirko (@mirkodivincenzo) · <a href="https://github.com/lufo-336/under-the-sun/pull/44" target="_blank" rel="noopener">PR #44</a> in revisione (US-06, US-07)'],
+          ['<span class="badge revisione">In revisione</span>', '<code>GET</code> / <code>PATCH /api/segnalazioni</code> · <code>GET /api/comunita/kpi</code> · <code>/api/comunita/energia</code>', 'operatore, admin', 'Mirko (@mirkodivincenzo) · <a href="https://github.com/lufo-336/under-the-sun/pull/44" target="_blank" rel="noopener">PR #44</a> in revisione (US-08, US-09)'],
+          ['<span class="badge revisione">In revisione</span>', '<code>GET /api/soci</code> · <code>GET /api/soci/:id/riepilogo</code>', 'admin', 'Mirko (@mirkodivincenzo) · <a href="https://github.com/lufo-336/under-the-sun/pull/44" target="_blank" rel="noopener">PR #44</a> in revisione (/api/soci)']
         ]
       },
       choices: [
@@ -320,11 +323,13 @@ router.get('/', async (req, res) => {
       badges: [
         { cls: 'fatto', text: 'Su main: modulo LLM, endpoint, migrazione e npm run classifica (PR #35)' },
         { cls: 'fatto', text: 'Su main: Gemini e sottofondo (#38) · limite 5/ora (#41) · pagina socio (#31)' },
-        { cls: 'sprint1', text: 'Da fare: prompt e misura dell\'accuratezza (#19)' }
+        { cls: 'revisione', text: 'PR #49 in revisione: script di misura (data/batch/classifica_llm.py) e prompt v2' },
+        { cls: 'sprint1', text: 'Issue #19 ancora aperta: prompt definitivo e misura dell\'accuratezza' }
       ],
       links: [
         { label: 'PR #35 (su main) ↗', href: 'https://github.com/lufo-336/under-the-sun/pull/35' },
         { label: 'PR #38 (su main) ↗', href: 'https://github.com/lufo-336/under-the-sun/pull/38', secondary: true },
+        { label: 'PR #49 (misura prompt, in revisione) ↗', href: 'https://github.com/lufo-336/under-the-sun/pull/49', secondary: true },
         { label: 'docs/llm.md ↗', href: 'https://github.com/lufo-336/under-the-sun/blob/main/docs/llm.md', secondary: true },
         { label: 'Vai al Backend →', internal: 'backend', secondary: true },
         { label: 'Issue #17 ↗', href: 'https://github.com/lufo-336/under-the-sun/issues/17', secondary: true },
@@ -342,7 +347,8 @@ router.get('/', async (req, res) => {
           { date: '30 nov → 3 dic', who: 'Luca (@lufo-336)', what: 'Modulo LLM su due strati (<code>completa()</code> con fornitori <code>openai</code> e <code>finto</code>; <code>classificaSegnalazione()</code>), prompt in <code>backend/prompts/</code>, filtro di email, telefoni, IBAN, codici fiscali e POD, <code>GET</code> / <code>POST /api/me/segnalazioni</code>, migrazione dello storico e <code>npm run classifica</code>; unita il 3 dic, chiude #16', ref: 'PR #35', href: 'https://github.com/lufo-336/under-the-sun/pull/35', stato: 'fatto' },
           { date: '3 dic', who: 'Luca (@lufo-336)', what: 'Fornitore Gemini al posto di Mistral (che non ha più un piano API gratuito) e classificazione in sottofondo dopo il salvataggio', ref: 'PR #38', href: 'https://github.com/lufo-336/under-the-sun/pull/38', stato: 'fatto' },
           { date: '3 → 9 dic', who: 'Mirko (@mirkodivincenzo)', what: 'Pagina socio per invio e storico segnalazioni, con il badge «In attesa di classificazione»', ref: 'PR #31', href: 'https://github.com/lufo-336/under-the-sun/pull/31', stato: 'fatto' },
-          { date: 'Sprint 1', who: 'Francesco (@francescocolohan)', what: 'Prompt definitivo e misura dell\'accuratezza sulle segnalazioni etichettate', ref: 'Issue #19', href: 'https://github.com/lufo-336/under-the-sun/issues/19', stato: 'sprint1' },
+          { date: '9 dic', who: 'Giuseppe (@ASTROBLAST25)', what: 'Script di misura del prompt LLM (<code>data/batch/classifica_llm.py</code>) e prompt v2 delle segnalazioni (in revisione)', ref: 'PR #49', href: 'https://github.com/lufo-336/under-the-sun/pull/49', stato: 'revisione' },
+          { date: 'Sprint 1', who: 'Francesco (@francescocolohan)', what: 'Prompt definitivo e misura dell\'accuratezza sulle segnalazioni etichettate (Issue ancora aperta)', ref: 'Issue #19', href: 'https://github.com/lufo-336/under-the-sun/issues/19', stato: 'sprint1' },
           { date: 'Sprint 2', who: 'Stefano (@stefanospadaccini-888) · Team dati', what: 'Coda operatore (<code>GET</code> / <code>PATCH /api/segnalazioni</code>) e misura dell\'accuratezza LLM (US-08, US-12)', ref: 'Piano v0.2', href: 'https://github.com/lufo-336/under-the-sun/blob/main/docs/piano-di-progetto.md', stato: 'sprint2' }
         ]
       },
@@ -393,16 +399,19 @@ router.get('/', async (req, res) => {
 
     frontend: {
       title: 'Frontend · React + Vite + Tailwind + Recharts',
-      subtitle: 'La cartella <code>frontend/</code> è <strong>su <code>main</code></strong> dal 25 nov con la <strong>PR #23</strong> di <strong>Mirko (@mirkodivincenzo)</strong> (merge <code>387953b</code>, +4059 righe in 34 file, chiude #12 e #13): setup React + Vite, wireframe delle 8 viste e restyling (PR #4, #5 e #7 chiuse perché inglobate), login JWT, <code>AuthContext</code>, <code>ProtectedRoute</code>, <code>UserBar</code> e proxy <code>/api</code>. Dal 3 dic su <code>main</code> anche la <strong>#30</strong> di Mirko: la lista impianti dell\'operatore usa <code>GET /api/impianti</code> (grafico e anomalie ancora di esempio, etichettati). Dal 9 dic su <code>main</code> la <strong>#31</strong> di Mirko: dashboard socio con <code>/api/me/riepilogo</code> e <code>/api/me/consumi</code>, invio e storico delle segnalazioni, verbali dell\'admin dall\'API; niente più dati finti in queste pagine.',
+      subtitle: 'La cartella <code>frontend/</code> è <strong>su <code>main</code></strong> dal 25 nov con la <strong>PR #23</strong> di <strong>Mirko (@mirkodivincenzo)</strong> (merge <code>387953b</code>, +4059 righe in 34 file, chiude #12 e #13): setup React + Vite, wireframe delle 8 viste e restyling (PR #4, #5 e #7 chiuse perché inglobate), login JWT, <code>AuthContext</code>, <code>ProtectedRoute</code>, <code>UserBar</code> e proxy <code>/api</code>. Dal 3 dic su <code>main</code> anche la <strong>#30</strong> di Mirko: la lista impianti dell\'operatore usa <code>GET /api/impianti</code> (grafico e anomalie ancora di esempio, etichettati). Dal 9 dic su <code>main</code> la <strong>#31</strong> di Mirko (dashboard socio, segnalazioni e verbali dalle API) e la <strong>#46</strong> (Docker con <code>nginx</code> su <code>http://localhost:8080</code> e proxy <code>/api</code> in Compose, chiude #20). In revisione la <strong>PR #45</strong> di Mirko (pagine Sprint 2 collegate alle API: simulatore, impianti, segnalazioni, KPI; approvata, si unisce dopo la #44).',
       badges: [
         { cls: 'fatto', text: 'PR #23 unita su main · login JWT e 8 viste' },
         { cls: 'fatto', text: 'PR #30 unita (3 dic): lista impianti da GET /api/impianti' },
         { cls: 'fatto', text: 'PR #31 unita (9 dic): dashboard socio, segnalazioni e verbali dalle API' },
-        { cls: 'sprint2', text: 'PR #4, #5, #7 chiuse (inglobate in #23)' },
-        { cls: 'sprint1', text: 'Sprint 1: resta #20 (frontend in Compose)' }
+        { cls: 'fatto', text: 'PR #46 unita (9 dic): frontend in Compose (nginx :8080, proxy /api · chiude #20)' },
+        { cls: 'revisione', text: 'PR #45 in revisione: pagine Sprint 2 collegate alle API (approvata, dopo #44)' },
+        { cls: 'sprint2', text: 'PR #4, #5, #7 chiuse (inglobate in #23)' }
       ],
       links: [
         { label: 'PR #23 (unita) ↗', href: 'https://github.com/lufo-336/under-the-sun/pull/23' },
+        { label: 'PR #46 (Compose/nginx, unita) ↗', href: 'https://github.com/lufo-336/under-the-sun/pull/46', secondary: true },
+        { label: 'PR #45 (pagine Sprint 2, approvata) ↗', href: 'https://github.com/lufo-336/under-the-sun/pull/45', secondary: true },
         { label: 'PR #30 (impianti, unita) ↗', href: 'https://github.com/lufo-336/under-the-sun/pull/30', secondary: true },
         { label: 'PR #31 (area socio, unita) ↗', href: 'https://github.com/lufo-336/under-the-sun/pull/31', secondary: true },
         { label: 'PR #4 (chiusa) ↗', href: 'https://github.com/lufo-336/under-the-sun/pull/4', secondary: true },
@@ -423,7 +432,8 @@ router.get('/', async (req, res) => {
           { date: '23 → 25 nov', who: 'Mirko (@mirkodivincenzo)', what: 'Login JWT reale, <code>AuthContext</code>, <code>ProtectedRoute</code>, <code>UserBar</code>, <code>authService</code>, <code>apiClient</code> con proxy <code>/api</code> e logout (34 file, chiude #12 e #13); approvata da Luca (@lufo-336) e unita su <code>main</code> il 25 nov (<code>387953b</code>)', ref: 'PR #23', href: 'https://github.com/lufo-336/under-the-sun/pull/23', stato: 'fatto' },
           { date: '25 nov', who: 'Mirko (@mirkodivincenzo)', what: 'Lista impianti dell\'operatore collegata a <code>GET /api/impianti</code> (2 file, +120/−6); badge «Dati di esempio» su grafico e anomalie, approvata da Luca (@lufo-336) e unita il 3 dic (<code>b665754</code>)', ref: 'PR #30', href: 'https://github.com/lufo-336/under-the-sun/pull/30', stato: 'fatto' },
           { date: '25 nov → 9 dic', who: 'Mirko (@mirkodivincenzo)', what: 'Dashboard socio con <code>/api/me/riepilogo</code> e <code>/api/me/consumi</code> (KPI e grafico caricati a parte, «Ora» sugli ultimi 7 giorni con dati), invio e storico delle segnalazioni, verbali dell\'admin dall\'API (6 file, +429/−89, US-02 e US-05); approvata da Luca (@lufo-336) e unita il 9 dic (<code>0c14933</code>)', ref: 'PR #31', href: 'https://github.com/lufo-336/under-the-sun/pull/31', stato: 'fatto' },
-          { date: 'Sprint 1', who: 'Geoffrey (@geoffreyagwasim)', what: 'Prova pratica della PR #23 e aggiunta del servizio <code>frontend</code> in <code>compose.yaml</code>', ref: 'Issue #20', href: 'https://github.com/lufo-336/under-the-sun/issues/20', stato: 'sprint1' }
+          { date: '9 dic', who: 'Mirko (@mirkodivincenzo)', what: 'Frontend in Docker (<code>frontend/Dockerfile</code> multi-stage <code>node:22-alpine</code> → <code>nginx:1.27-alpine</code>, <code>frontend/nginx.conf</code> con fallback SPA e proxy <code>/api</code>) in <code>compose.yaml</code> su <code>http://localhost:8080</code> (<code>FRONTEND_PORT</code>); approvata da Luca (@lufo-336), unita il 9 dic (<code>c7ab262</code>), chiude #20', ref: 'PR #46', href: 'https://github.com/lufo-336/under-the-sun/pull/46', stato: 'fatto' },
+          { date: '9 dic', who: 'Mirko (@mirkodivincenzo)', what: 'Pagine Sprint 2 collegate alle API (simulatore, impianti, segnalazioni, KPI); approvata, in attesa della #44', ref: 'PR #45', href: 'https://github.com/lufo-336/under-the-sun/pull/45', stato: 'revisione' }
         ]
       },
       choices: [
@@ -478,15 +488,19 @@ if (!response.ok) {
 
     dati: {
       title: 'Pipeline dati · Python (pandas 3.1.1, numpy 2.5.5)',
-      subtitle: 'Generatore e <strong>123 controlli automatici</strong> uniti su <code>main</code> (<strong>PR #8</strong> di <strong>Francesco (@francescocolohan)</strong> con <strong>Giuseppe (@ASTROBLAST25)</strong> e <strong>Cecilia (@ceciliamontebello)</strong>): campione di giugno 2026 con <strong>15 CSV</strong> in <code>data/esempi/</code> (13 per il DB + 2 file di lavoro) e seed fisso <code>42</code>. Dal 27 nov su <code>main</code> anche il <strong>generatore del dataset completo</strong> (PR #34: 2 anni, 8 impianti, 240 soci, 282 segnalazioni e 8 verbali; i CSV restano fuori dal repo). Nello Sprint 1 restano prompt LLM e modelli (<code>#19</code>).',
+      subtitle: 'Generatore e <strong>123 controlli automatici</strong> uniti su <code>main</code> (<strong>PR #8</strong> di <strong>Francesco (@francescocolohan)</strong> con <strong>Giuseppe (@ASTROBLAST25)</strong> e <strong>Cecilia (@ceciliamontebello)</strong>): campione di giugno 2026 con <strong>15 CSV</strong> in <code>data/esempi/</code> (13 per il DB + 2 file di lavoro) e seed fisso <code>42</code>. Dal 27 nov su <code>main</code> anche il <strong>generatore del dataset completo</strong> (PR #34: 2 anni, 8 impianti, 240 soci, 282 segnalazioni e 8 verbali; i CSV restano fuori dal repo) e dal 10 dic gli script di riferimento del simulatore e dei numeri per la presentazione (<strong>PR #48</strong>). In revisione la <strong>PR #49</strong> (script di misura del prompt LLM e prompt v2); nello Sprint 1 resta aperta la <code>#19</code>.',
       badges: [
         { cls: 'fatto', text: 'PR #8 unita su main · 15 CSV · 123/123 controlli' },
         { cls: 'fatto', text: 'Seed fisso 42 · Python >= 3.11' },
         { cls: 'fatto', text: 'PR #34 unita: dataset 2 anni · PR #24 unita: DB relazionale' },
-        { cls: 'sprint1', text: 'Sprint 1: #19 (prompt LLM, modelli e formule)' }
+        { cls: 'fatto', text: 'PR #48 unita (10 dic): simulatore di riferimento e numeri presentazione' },
+        { cls: 'revisione', text: 'PR #49 in revisione: misura prompt LLM e prompt v2' },
+        { cls: 'sprint1', text: 'Sprint 1: #19 ancora aperta (prompt LLM, modelli e formule)' }
       ],
       links: [
         { label: 'PR #8 su GitHub ↗', href: 'https://github.com/lufo-336/under-the-sun/pull/8' },
+        { label: 'PR #48 (simulatore e numeri, unita) ↗', href: 'https://github.com/lufo-336/under-the-sun/pull/48', secondary: true },
+        { label: 'PR #49 (misura LLM, in revisione) ↗', href: 'https://github.com/lufo-336/under-the-sun/pull/49', secondary: true },
         { label: 'PR #34 (dataset completo) ↗', href: 'https://github.com/lufo-336/under-the-sun/pull/34', secondary: true },
         { label: 'PR #24 (DB relazionale) ↗', href: 'https://github.com/lufo-336/under-the-sun/pull/24', secondary: true },
         { label: 'Issue #18 (2 anni) ↗', href: 'https://github.com/lufo-336/under-the-sun/issues/18', secondary: true },
@@ -505,6 +519,8 @@ if (!response.ok) {
           { date: '20 → 23 nov', who: 'Mirko (@mirkodivincenzo) · Luca (@lufo-336)', what: 'Approvazioni PR #8 (20 e 23 nov) e merge su <code>main</code> (<code>e0d80d0</code>): 13 dei 15 CSV di <code>data/esempi/</code> caricati in Postgres (gli altri 2 sono file di lavoro)', ref: 'PR #8', href: 'https://github.com/lufo-336/under-the-sun/pull/8', stato: 'fatto' },
           { date: '23 → 27 nov', who: 'Giuseppe (@ASTROBLAST25)', what: 'Seconda migrazione relazionale del DB (tabelle di riferimento, storico, trigger, indici e prove SQL/Python); approvata da Luca (@lufo-336) e unita il 27 nov (<code>bcfbc99</code>)', ref: 'PR #24', href: 'https://github.com/lufo-336/under-the-sun/pull/24', stato: 'fatto' },
           { date: '25 → 27 nov', who: 'Francesco (@francescocolohan)', what: 'Generatore del dataset completo di 2 anni (8 impianti, 240 soci, taratura PVGIS, consumi su profili ARERA, bollette, ripartizione), 282 segnalazioni, 8 verbali e guida v1.10; approvata da Luca (@lufo-336) e unita il 27 nov (<code>44ae898</code>). I CSV completi restano sul Drive', ref: 'PR #34', href: 'https://github.com/lufo-336/under-the-sun/pull/34', stato: 'fatto' },
+          { date: '9 → 10 dic', who: 'Francesco (@francescocolohan)', what: 'Script di riferimento del simulatore (<code>data/batch/simulatore_riferimento.py</code>) e script dei numeri per la presentazione (<code>data/batch/numeri_presentazione.py</code>); approvata da Luca (@lufo-336) e unita il 10 dic (<code>8701134</code>)', ref: 'PR #48', href: 'https://github.com/lufo-336/under-the-sun/pull/48', stato: 'fatto' },
+          { date: '9 dic', who: 'Giuseppe (@ASTROBLAST25)', what: 'Script di misura del prompt LLM (<code>data/batch/classifica_llm.py</code>) e prompt v2 delle segnalazioni (in revisione)', ref: 'PR #49', href: 'https://github.com/lufo-336/under-the-sun/pull/49', stato: 'revisione' },
           { date: 'Sprint 1', who: 'Francesco (@francescocolohan)', what: 'Prompt LLM definitivo, primi modelli e formule CER/simulatore', ref: 'Issue #19', href: 'https://github.com/lufo-336/under-the-sun/issues/19', stato: 'sprint1' }
         ]
       },
@@ -569,19 +585,21 @@ def rng_socio(socio_id: int) -> np.random.Generator:
 
     devops: {
       title: 'CI, DevOps e processo Git',
-      subtitle: 'Su <code>main</code> ci sono <code>compose.yaml</code> (4 servizi: <code>db</code> Postgres 17, <code>migrate</code> dbmate, <code>seed</code>, <code>backend</code> Node 22 da PR #6 e #9), la mappa (PR #21, #22, #26, #29), il deploy su GitHub Pages (<strong>PR #27</strong>, <code>.github/workflows/pages.yml</code>) e, dal 27 nov, la <strong>CI</strong> (<strong>PR #10</strong>, <code>.github/workflows/ci.yml</code>, 3 job). Dal 30 nov su <code>protezione-main</code> servono un\'approvazione e i 3 check CI verdi per unire (Issue #11 chiusa).',
+      subtitle: 'Su <code>main</code> ci sono <code>compose.yaml</code> (5 servizi: <code>db</code> Postgres 17, <code>migrate</code> dbmate, <code>seed</code>, <code>backend</code> Node 22 e <code>frontend</code> nginx su <code>http://localhost:8080</code> da PR #6, #9 e #46), la mappa (PR #21, #22, #26, #29), il deploy su GitHub Pages (<strong>PR #27</strong>, <code>.github/workflows/pages.yml</code>) e la <strong>CI</strong> (<strong>PR #10</strong>, <code>.github/workflows/ci.yml</code>, 3 job, estesa con frontend e proxy <code>/api/salute</code> nella PR #46). Dal 30 nov su <code>protezione-main</code> servono un\'approvazione e i 3 check CI verdi per unire (Issue #11 chiusa; Issue #20 chiusa il 9 dic). In revisione la <strong>PR #47</strong> (avvio con un comando, Codespace e prova CI).',
       badges: [
-        { cls: 'fatto', text: 'Compose (4 servizi) e GitHub Pages (PR #27) su main' },
-        { cls: 'fatto', text: 'CI su main (PR #10, 27 nov) · 3/3 check verdi' },
-        { cls: 'fatto', text: 'Check CI obbligatori su main dal 30 nov (#11)' },
-        { cls: 'sprint1', text: 'Sprint 1: #20 (QA + frontend Compose)' }
+        { cls: 'fatto', text: 'Compose (5 servizi, con frontend nginx :8080) e GitHub Pages (PR #27) su main' },
+        { cls: 'fatto', text: 'CI su main (PR #10 e #46) · 3/3 check verdi + smoke test frontend' },
+        { cls: 'fatto', text: 'Check CI obbligatori dal 30 nov (#11) · Issue #20 chiusa (9 dic)' },
+        { cls: 'revisione', text: 'PR #47 in revisione: avvio con un comando, Codespace e prova CI' }
       ],
       links: [
-        { label: 'PR #10 (CI, su main) ↗', href: 'https://github.com/lufo-336/under-the-sun/pull/10' },
+        { label: 'PR #46 (frontend in Compose, unita) ↗', href: 'https://github.com/lufo-336/under-the-sun/pull/46' },
+        { label: 'PR #47 (avvio demo + Codespace, in revisione) ↗', href: 'https://github.com/lufo-336/under-the-sun/pull/47', secondary: true },
+        { label: 'PR #10 (CI, su main) ↗', href: 'https://github.com/lufo-336/under-the-sun/pull/10', secondary: true },
         { label: 'PR #27 (Pages, su main) ↗', href: 'https://github.com/lufo-336/under-the-sun/pull/27', secondary: true },
         { label: 'Mappa live su Pages ↗', href: 'https://lufo-336.github.io/under-the-sun/', secondary: true },
-        { label: 'Issue #11 ↗', href: 'https://github.com/lufo-336/under-the-sun/issues/11', secondary: true },
-        { label: 'Issue #20 (Geoffrey) ↗', href: 'https://github.com/lufo-336/under-the-sun/issues/20', secondary: true }
+        { label: 'Issue #11 (chiusa) ↗', href: 'https://github.com/lufo-336/under-the-sun/issues/11', secondary: true },
+        { label: 'Issue #20 (chiusa 9 dic) ↗', href: 'https://github.com/lufo-336/under-the-sun/issues/20', secondary: true }
       ],
       diagrams: [
         { id: 'devops', caption: 'Giro di una modifica e stato dei merge di fondazione' }
@@ -597,7 +615,9 @@ def rng_socio(socio_id: int) -> np.random.Generator:
           { date: '23 → 27 nov', who: 'Luca (@lufo-336)', what: 'Workflow <code>.github/workflows/ci.yml</code> (3 job: backend, frontend, Compose + seed, +126 righe); approvato da Mirko (@mirkodivincenzo) e unito su <code>main</code> il 27 nov (<code>f8c2b71</code>)', ref: 'PR #10', href: 'https://github.com/lufo-336/under-the-sun/pull/10', stato: 'fatto' },
           { date: '30 nov', who: 'Luca (@lufo-336)', what: 'Ruleset <code>protezione-main</code>: per unire servono un\'approvazione e i 3 check CI verdi; chiusa la Issue #11', ref: 'Issue #11', href: 'https://github.com/lufo-336/under-the-sun/issues/11', stato: 'fatto' },
           { date: '27 nov → 9 dic', who: 'Luca (@lufo-336)', what: 'Mappa aggiornata passo passo: stato al 27 nov (PR #33), al 3 dic (PR #39) e al 9 dic', ref: 'PR #33 · #39', href: 'https://github.com/lufo-336/under-the-sun/pull/39', stato: 'fatto' },
-          { date: 'Sprint 1', who: 'Geoffrey (@geoffreyagwasim)', what: 'Review PR #10 (CI), prova pratica PR #23 e aggiunta del servizio <code>frontend</code> in <code>compose.yaml</code>', ref: 'Issue #20', href: 'https://github.com/lufo-336/under-the-sun/issues/20', stato: 'sprint1' }
+          { date: '27 nov → 9 dic', who: 'Geoffrey (@geoffreyagwasim)', what: 'Review PR #10 (CI) e prova pratica PR #23; Issue #20 chiusa il 9 dic con la PR #46', ref: 'Issue #20', href: 'https://github.com/lufo-336/under-the-sun/issues/20', stato: 'fatto' },
+          { date: '9 dic', who: 'Mirko (@mirkodivincenzo)', what: 'Servizio <code>frontend</code> in <code>compose.yaml</code> su <code>http://localhost:8080</code> (<code>FRONTEND_PORT</code>) con <code>frontend/Dockerfile</code> multi-stage (<code>node:22-alpine</code> → <code>nginx:1.27-alpine</code>), <code>frontend/nginx.conf</code> (SPA + proxy <code>/api</code>), healthcheck e <code>depends_on</code> dal backend sano; smoke test pagina e <code>/api/salute</code> in CI. Approvata da Luca (@lufo-336), unita il 9 dic (<code>c7ab262</code>), chiude #20', ref: 'PR #46', href: 'https://github.com/lufo-336/under-the-sun/pull/46', stato: 'fatto' },
+          { date: '9 dic', who: 'Luca (@lufo-336)', what: 'Avvio del portale con un comando (<code>avvia-demo.sh</code>, <code>avvia-demo.ps1</code>), Codespace con <code>.devcontainer/</code>, guida <code>docs/provare-il-portale.md</code> e prova in CI su bash e PowerShell (in revisione)', ref: 'PR #47', href: 'https://github.com/lufo-336/under-the-sun/pull/47', stato: 'revisione' }
         ]
       },
       table: {
@@ -607,14 +627,14 @@ def rng_socio(socio_id: int) -> np.random.Generator:
           ['<strong>Pubblica mappa D2</strong> (<code>pages.yml</code>)', 'Deploy di <code>docs/mappa/out/index/</code> su <code>lufo-336.github.io/under-the-sun/</code>', '<span class="badge fatto">Su main</span> · PR #27 (<code>actions/deploy-pages@v4</code>)'],
           ['<strong>Backend (test)</strong> (<code>ci.yml</code>)', 'Node 22 · <code>npm ci</code> · lint · <code>npm test</code> (9 test)', '<span class="badge fatto">Su main (PR #10)</span> · salta pulitamente se <code>backend/</code> manca'],
           ['<strong>Frontend (lint e build)</strong> (<code>ci.yml</code>)', 'Node 22 · <code>npm ci</code> · <code>oxlint</code> · <code>vite build</code>', '<span class="badge fatto">Su main (PR #10)</span> · intercetta lockfile rotti e import case-sensitive'],
-          ['<strong>Database, seed e Compose</strong> (<code>ci.yml</code>)', '<code>up --build --wait backend</code> · <code>seed</code> 13 CSV · <code>crea-utenti</code> · <code>curl /api/salute</code>', '<span class="badge fatto">Su main (PR #10)</span> · verifica contratto schema ↔ CSV; <code>down -v</code>']
+          ['<strong>Database, seed e Compose</strong> (<code>ci.yml</code>)', '<code>up --build</code> (backend + frontend) · <code>seed</code> 13 CSV · <code>crea-utenti</code> · verifica pagina e proxy <code>/api/salute</code>', '<span class="badge fatto">Su main (PR #10 · #46)</span> · verifica contratto schema ↔ CSV e stack completo; <code>down -v</code>']
         ]
       },
       choices: [
         {
-          title: 'Compose a 4 servizi su main (frontend in #20)',
-          body: '<code>compose.yaml</code> orchestra <code>db</code> (<code>postgres:17</code>), <code>migrate</code> (<code>dbmate:2.38.1</code>), <code>seed</code> (profilo <code>strumenti</code>) e <code>backend</code> (Node 22, porta <code>127.0.0.1:3000</code>). Il servizio <code>frontend</code> arriverà con la Issue #20.',
-          why: 'Chiunque avvia DB e API con un solo comando; le porte su <code>127.0.0.1</code> evitano esposizioni involontarie in rete.'
+          title: 'Compose a 5 servizi su main (con frontend nginx)',
+          body: '<code>compose.yaml</code> orchestra <code>db</code> (<code>postgres:17</code>), <code>migrate</code> (<code>dbmate:2.38.1</code>), <code>seed</code> (profilo <code>strumenti</code>), <code>backend</code> (Node 22, porta <code>127.0.0.1:3000</code>) e <code>frontend</code> (<code>nginx:1.27-alpine</code> su <code>http://localhost:8080</code>, <code>FRONTEND_PORT</code>, proxy <code>/api</code> al backend, healthcheck e <code>depends_on</code> dal backend sano, PR #46).',
+          why: 'Chiunque avvia DB, API e portale con un solo comando; le porte su <code>127.0.0.1</code> evitano esposizioni involontarie in rete.'
         },
         {
           title: 'La CI prova il contratto dati, non solo la build',
@@ -623,7 +643,7 @@ def rng_socio(socio_id: int) -> np.random.Generator:
         },
         {
           title: 'La CI non sostituisce la prova umana',
-          body: '<code>ci.yml</code> usa <code>permissions: contents: read</code> e <code>concurrency</code>; <strong>Geoffrey (@geoffreyagwasim)</strong> esegue poi il giro manuale end-to-end (Issue #20) sulle PR.',
+          body: '<code>ci.yml</code> usa <code>permissions: contents: read</code> e <code>concurrency</code>; <strong>Geoffrey (@geoffreyagwasim)</strong> esegue poi il giro manuale end-to-end sulle PR (Issue #20 chiusa il 9 dic).',
           why: 'I test automatici verificano build e contratto, la prova pratica verifica l\'interfaccia dal vivo.'
         }
       ],
@@ -651,12 +671,12 @@ def rng_socio(socio_id: int) -> np.random.Generator:
 
     sprint1: {
       title: 'Piano Sprint 1 · Primo percorso completo (23 nov → 4 dic)',
-      subtitle: '<strong>Stato al 9 dicembre 2026 · obiettivo della tappa di ven 4 dic</strong> (il SAL 2 avrà una nuova data): un socio accede con login reale, vede la dashboard con dati veri dal DB e invia una segnalazione classificata dall\'LLM (US-01, US-02, US-05). <strong>Dal 9 dic il percorso completo è su main</strong>, backend e frontend (PR #31); restano il lavoro del team dati (#19) e il frontend in Compose (#20).',
+      subtitle: '<strong>Stato al 10 dicembre 2026 · obiettivo della tappa di ven 4 dic</strong> (il SAL col cliente passa a gennaio 2027): un socio accede con login reale, vede la dashboard con dati veri dal DB e invia una segnalazione classificata dall\'LLM (US-01, US-02, US-05). <strong>Il percorso completo è su main</strong> (backend, frontend dalla PR #31 e frontend in Compose dalla PR #46, che chiude #20); delle 11 Issue dello Sprint 1 ne resta aperta <strong>solo una (#19)</strong>.',
       badges: [
-        { cls: 'fatto', text: 'Su main: CI, login, verbali, area socio, dataset 2 anni, DB relazionale, segnalazioni LLM' },
-        { cls: 'fatto', text: 'Unite dal 3 dic: #38 (backend) · #31 (frontend) · #41 e #42' },
-        { cls: 'sprint1', text: '11 Issue · 9 chiuse · aperte #19 e #20' },
-        { cls: 'sprint2', text: 'Tappa interna: ven 4 dic' }
+        { cls: 'fatto', text: 'Su main: CI, login, verbali, area socio, dataset 2 anni, DB relazionale, segnalazioni LLM, Compose frontend' },
+        { cls: 'fatto', text: 'Unite: #38 · #31 · #41 · #42 · #46 (chiude #20) · #48' },
+        { cls: 'sprint1', text: '11 Issue · 10 chiuse · aperta solo #19 (dati)' },
+        { cls: 'sprint2', text: 'Tappa interna: ven 4 dic · SAL col cliente a gennaio 2027' }
       ],
       links: [
         { label: 'Milestone Sprint 1 su GitHub ↗', href: 'https://github.com/lufo-336/under-the-sun/milestone/1' },
@@ -666,7 +686,7 @@ def rng_socio(socio_id: int) -> np.random.Generator:
         { id: 'sprint1', caption: 'Grafo delle dipendenze delle 11 Issue (clicca un blocco per aprire la Issue su GitHub)' }
       ],
       table: {
-        title: 'Stato delle 11 Issue al 9 dic',
+        title: 'Stato delle 11 Issue al 10 dic',
         headers: ['Issue', 'Responsabile', 'PR collegata', 'Stato'],
         rows: [
           ['<a href="https://github.com/lufo-336/under-the-sun/issues/11" target="_blank" rel="noopener">#11</a> · Merge di base (#6, #8, #9, #10) e check CI su main', 'Luca (@lufo-336)', '<a href="https://github.com/lufo-336/under-the-sun/pull/10" target="_blank" rel="noopener">PR #10</a> (unita 27 nov) · check obbligatori dal 30 nov', '<span class="badge fatto">Chiusa</span>'],
@@ -678,7 +698,7 @@ def rng_socio(socio_id: int) -> np.random.Generator:
           ['<a href="https://github.com/lufo-336/under-the-sun/issues/17" target="_blank" rel="noopener">#17</a> · [US-05] Frontend: invio e storico segnalazioni socio', 'Mirko (@mirkodivincenzo)', '<a href="https://github.com/lufo-336/under-the-sun/pull/31" target="_blank" rel="noopener">PR #31</a> (unita 9 dic)', '<span class="badge fatto">Chiusa</span>'],
           ['<a href="https://github.com/lufo-336/under-the-sun/issues/18" target="_blank" rel="noopener">#18</a> · [Dati] Dataset completo di 2 anni (seed fisso e compatibilità)', 'Francesco (@francescocolohan)', '<a href="https://github.com/lufo-336/under-the-sun/pull/34" target="_blank" rel="noopener">PR #34</a> (unita 27 nov)', '<span class="badge fatto">Chiusa</span>'],
           ['<a href="https://github.com/lufo-336/under-the-sun/issues/19" target="_blank" rel="noopener">#19</a> · [Dati] 200-300 segnalazioni etichettate, prompt LLM e formule', 'Francesco (@francescocolohan)', '—', '<span class="badge sprint1">Aperta</span>'],
-          ['<a href="https://github.com/lufo-336/under-the-sun/issues/20" target="_blank" rel="noopener">#20</a> · [QA / DevOps] Review PR #10, prova PR #23 e frontend in Compose', 'Geoffrey (@geoffreyagwasim)', '—', '<span class="badge sprint1">Aperta</span>'],
+          ['<a href="https://github.com/lufo-336/under-the-sun/issues/20" target="_blank" rel="noopener">#20</a> · [QA / DevOps] Review PR #10, prova PR #23 e frontend in Compose', 'Geoffrey (@geoffreyagwasim) · Mirko (@mirkodivincenzo)', '<a href="https://github.com/lufo-336/under-the-sun/pull/46" target="_blank" rel="noopener">PR #46</a> (unita 9 dic)', '<span class="badge fatto">Chiusa</span>'],
           ['<a href="https://github.com/lufo-336/under-the-sun/issues/25" target="_blank" rel="noopener">#25</a> · [US-14] Backend: endpoint verbali assemblee', 'Geoffrey (@geoffreyagwasim)', '<a href="https://github.com/lufo-336/under-the-sun/pull/28" target="_blank" rel="noopener">PR #28</a> (unita 27 nov)', '<span class="badge fatto">Chiusa</span>']
         ]
       },
@@ -704,10 +724,10 @@ def rng_socio(socio_id: int) -> np.random.Generator:
 
     storico: {
       title: 'Storico del repository GitHub',
-      subtitle: 'Linea temporale verticale di tutte le <strong>Pull Request</strong> di <code>lufo-336/under-the-sun</code> dal 6 novembre al 9 dicembre 2026: <strong>27 PR unite su main</strong>, <strong>nessuna aperta</strong>, <strong>3 chiuse senza merge</strong>.',
+      subtitle: 'Linea temporale verticale di tutte le <strong>Pull Request</strong> di <code>lufo-336/under-the-sun</code> dal 6 novembre al 10 dicembre 2026: <strong>30 PR unite su main</strong>, <strong>5 in revisione</strong>, <strong>3 chiuse senza merge</strong>.',
       badges: [
-        { cls: 'fatto', text: '27 PR unite su main' },
-        { cls: 'revisione', text: 'Nessuna PR aperta' },
+        { cls: 'fatto', text: '30 PR unite su main' },
+        { cls: 'revisione', text: '5 in revisione (#44, #45, #47, #49, #50)' },
         { cls: 'sprint2', text: '3 chiuse senza merge (#4, #5, #7)' }
       ],
       links: [
@@ -716,6 +736,201 @@ def rng_socio(socio_id: int) -> np.random.Generator:
       ],
       isTimeline: true,
       timeline: [
+        {
+          id: 'pr50',
+          order: 38,
+          date: '9 dic → in revisione',
+          pr: 'PR #50',
+          status: 'revisione',
+          statusLabel: 'In revisione',
+          category: 'aperta',
+          author: 'Luca (@lufo-336)',
+          title: 'docs/api.md: regola della CO2 evitata (comunità e socio)',
+          desc: 'Aggiornamento di <code>docs/api.md</code> con la regola della CO2 evitata della comunità (produzione totale × fattore ISPRA) e del socio (energia condivisa × fattore). In revisione.',
+          files: [
+            'docs/api.md'
+          ],
+          commits: [
+            { hash: '36870fe', date: '10 dic', who: 'Luca (@lufo-336)', what: 'api.md: regola della CO2 della comunità e del socio' }
+          ],
+          links: [
+            { label: 'Apri PR #50 ↗', href: 'https://github.com/lufo-336/under-the-sun/pull/50' }
+          ]
+        },
+        {
+          id: 'pr49',
+          order: 37,
+          date: '9 dic → in revisione',
+          pr: 'PR #49',
+          status: 'revisione',
+          statusLabel: 'In revisione',
+          category: 'aperta',
+          author: 'Giuseppe (@ASTROBLAST25)',
+          title: 'Script di misura del prompt LLM e prompt v2 delle segnalazioni',
+          desc: 'Script di misura del prompt LLM in <code>data/batch/classifica_llm.py</code> e prompt v2 delle segnalazioni. In revisione.',
+          files: [
+            'data/batch/classifica_llm.py'
+          ],
+          commits: [
+            { hash: 'a36cc87', date: '9 dic', who: 'Giuseppe (@ASTROBLAST25)', what: 'Aggiunge lo script che misura il prompt LLM del backend' },
+            { hash: 'c2436e0', date: '9 dic', who: 'Giuseppe (@ASTROBLAST25)', what: 'Prompt v2: regole su urgenza, categoria e impianto del team dati' },
+            { hash: '3a3066b', date: '10 dic', who: 'Giuseppe (@ASTROBLAST25)', what: 'Corregge lo script di misura dopo la review' }
+          ],
+          links: [
+            { label: 'Apri PR #49 ↗', href: 'https://github.com/lufo-336/under-the-sun/pull/49' }
+          ]
+        },
+        {
+          id: 'pr47',
+          order: 36,
+          date: '9 dic → in revisione',
+          pr: 'PR #47',
+          status: 'revisione',
+          statusLabel: 'In revisione',
+          category: 'aperta',
+          author: 'Luca (@lufo-336)',
+          title: 'Avvio del portale con un comando, Codespace e prova CI (bash e PowerShell)',
+          desc: 'Avvio del portale con un comando tramite <code>avvia-demo.sh</code> e <code>avvia-demo.ps1</code>, configurazione Codespace con <code>.devcontainer/</code>, guida <code>docs/provare-il-portale.md</code> e prova in CI su bash e PowerShell. In revisione.',
+          files: [
+            'avvia-demo.sh',
+            'avvia-demo.ps1',
+            '.devcontainer/',
+            'docs/provare-il-portale.md'
+          ],
+          commits: [
+            { hash: 'b447c7c', date: '9 dic', who: 'Luca (@lufo-336)', what: 'Avvio del portale con un comando: script, Codespace e prova in CI' },
+            { hash: 'b5b425d', date: '10 dic', who: 'Luca (@lufo-336)', what: 'Avvio: zip con percorso relativo, niente avviso .env, pipefail in CI' }
+          ],
+          links: [
+            { label: 'Apri PR #47 ↗', href: 'https://github.com/lufo-336/under-the-sun/pull/47' }
+          ]
+        },
+        {
+          id: 'pr45',
+          order: 35,
+          date: '9 dic → in revisione',
+          pr: 'PR #45',
+          status: 'revisione',
+          statusLabel: 'Approvata, in attesa della #44',
+          category: 'aperta',
+          author: 'Mirko (@mirkodivincenzo)',
+          title: 'Frontend: pagine Sprint 2 collegate alle API (simulatore, impianti, segnalazioni, KPI)',
+          desc: 'Pagine Sprint 2 del frontend collegate alle API (simulatore, impianti, segnalazioni, KPI). Approvata, in attesa della #44.',
+          files: [
+            'frontend/src/pages/admin/AdminKpiPage.jsx',
+            'frontend/src/pages/operatore/OperatoreImpiantiPage.jsx',
+            'frontend/src/pages/operatore/OperatoreSegnalazioniPage.jsx',
+            'frontend/src/pages/socio/SocioSimulatorePage.jsx',
+            'frontend/src/services/anomalieService.js',
+            'frontend/src/services/comunitaService.js',
+            'frontend/src/services/impiantiService.js',
+            'frontend/src/services/segnalazioniService.js',
+            'frontend/src/services/socioService.js'
+          ],
+          commits: [
+            { hash: '2581464', date: '9 dic', who: 'Mirko (@mirkodivincenzo)', what: 'Frontend: collega simulatore, impianti, segnalazioni e KPI alle API S…' },
+            { hash: '6f6bd76', date: '9 dic', who: 'Mirko (@mirkodivincenzo)', what: 'Merge remote-tracking branch \'origin/main\' into frontend/sprint2-coll…' },
+            { hash: '29851fc', date: '9 dic', who: 'Mirko (@mirkodivincenzo)', what: 'fix(frontend): address PR 45 review feedback' }
+          ],
+          links: [
+            { label: 'Apri PR #45 ↗', href: 'https://github.com/lufo-336/under-the-sun/pull/45' }
+          ]
+        },
+        {
+          id: 'pr44',
+          order: 34,
+          date: '9 dic → in revisione',
+          pr: 'PR #44',
+          status: 'revisione',
+          statusLabel: 'In revisione',
+          category: 'aperta',
+          author: 'Mirko (@mirkodivincenzo)',
+          title: 'Backend: endpoint Sprint 2 (impianti, anomalie, segnalazioni, comunità, soci, simulatore)',
+          desc: 'Endpoint Sprint 2 del backend (impianti, anomalie, segnalazioni dell\'operatore, comunità, soci, simulatore). In revisione.',
+          files: [
+            'backend/src/app.js',
+            'backend/src/paginazione.js',
+            'backend/src/parametri.js',
+            'backend/src/routes/anomalie.js',
+            'backend/src/routes/comunita.js',
+            'backend/src/routes/impianti.js',
+            'backend/src/routes/me.js',
+            'backend/src/routes/segnalazioni.js',
+            'backend/src/routes/soci.js',
+            'backend/src/servizi/anomalie.js',
+            'backend/src/servizi/comunita.js',
+            'backend/src/servizi/consumi.js',
+            'backend/src/servizi/impianti.js',
+            'backend/src/servizi/segnalazioni.js',
+            'backend/src/servizi/simulazione.js',
+            'backend/src/servizi/soci.js',
+            'backend/test/anomalie.sql.test.js',
+            'backend/test/comunita.sql.test.js',
+            'backend/test/db-vero.js',
+            'backend/test/impianti.sql.test.js',
+            'backend/test/nuove-rotte.test.js',
+            'backend/test/segnalazioni-operatore.sql.test.js',
+            'backend/test/simulazione.sql.test.js',
+            'backend/test/soci.sql.test.js'
+          ],
+          commits: [
+            { hash: '8d6d395', date: '9 dic', who: 'Mirko (@mirkodivincenzo)', what: 'Backend: endpoint Sprint 2 (impianti, anomalie, segnalazioni, comunit…' },
+            { hash: '9d0c484', date: '9 dic', who: 'Mirko (@mirkodivincenzo)', what: 'fix(backend): filtra energia comunita per data_adesione e limita pagi…' }
+          ],
+          links: [
+            { label: 'Apri PR #44 ↗', href: 'https://github.com/lufo-336/under-the-sun/pull/44' }
+          ]
+        },
+        {
+          id: 'pr48',
+          order: 33,
+          date: '10 dic',
+          pr: 'PR #48',
+          status: 'fatto',
+          statusLabel: 'Unita su main',
+          category: 'unita',
+          hasReview: true,
+          author: 'Francesco (@francescocolohan)',
+          title: 'Script di riferimento del simulatore e script dei numeri per la presentazione',
+          desc: 'Script di riferimento del simulatore (<code>data/batch/simulatore_riferimento.py</code>) e script dei numeri per la presentazione (<code>data/batch/numeri_presentazione.py</code>). Approvata da Luca (@lufo-336), unita il 10 dic (8701134).',
+          review: '<strong>Approvazioni:</strong> approvata da Luca (@lufo-336), unita il 10 dic (8701134).',
+          files: [
+            'data/batch/simulatore_riferimento.py',
+            'data/batch/numeri_presentazione.py'
+          ],
+          commits: [
+            { hash: '3c83a90', date: '9 dic', who: 'Francesco (@francescocolohan)', what: 'Aggiunge lo script di riferimento del simulatore e lo script dei nume…' }
+          ],
+          links: [
+            { label: 'Apri PR #48 ↗', href: 'https://github.com/lufo-336/under-the-sun/pull/48' }
+          ]
+        },
+        {
+          id: 'pr46',
+          order: 32,
+          date: '9 dic',
+          pr: 'PR #46',
+          status: 'fatto',
+          statusLabel: 'Unita su main',
+          category: 'unita',
+          hasReview: true,
+          author: 'Mirko (@mirkodivincenzo)',
+          title: 'Compose: frontend in Docker (nginx + proxy /api) e smoke test in CI',
+          desc: '<code>frontend/Dockerfile</code> multi-stage (<code>node:22-alpine</code> → <code>nginx:1.27-alpine</code>), <code>frontend/nginx.conf</code> (SPA con fallback su <code>index.html</code>, inoltro di <code>/api</code> al backend), servizio <code>frontend</code> in <code>compose.yaml</code> su <code>http://localhost:8080</code> (<code>FRONTEND_PORT</code>), healthcheck e <code>depends_on</code> dal backend sano; la CI (job «Database, seed e Compose») costruisce il frontend e verifica pagina e proxy <code>/api/salute</code>. Approvata da Luca (@lufo-336), unita il 9 dic (c7ab262); chiude la Issue #20.',
+          review: '<strong>Approvazioni:</strong> approvata da Luca (@lufo-336), unita il 9 dic (c7ab262).',
+          files: [
+            'frontend/Dockerfile',
+            'frontend/nginx.conf',
+            'compose.yaml'
+          ],
+          commits: [
+            { hash: '3708327', date: '9 dic', who: 'Mirko (@mirkodivincenzo)', what: 'Compose: aggiunge il frontend (nginx + proxy /api) e il check in CI' }
+          ],
+          links: [
+            { label: 'Apri PR #46 ↗', href: 'https://github.com/lufo-336/under-the-sun/pull/46' },
+            { label: 'Issue #20 ↗', href: 'https://github.com/lufo-336/under-the-sun/issues/20', secondary: true }
+          ]
+        },
         {
           id: 'pr42',
           order: 31,
