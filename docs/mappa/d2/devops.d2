@@ -11,8 +11,8 @@ giro: "Il giro di ogni modifica su under-the-sun" {
 
   branch: "1 · Branch\nbackend/… · frontend/…\ndati/… · devops/…" {class: fatto}
   pr: "2 · Pull Request\nrevisore indicato\nall'apertura" {class: fatto}
-  ci: "3 · CI (3 job)\nbackend · frontend\nCompose + 13 CSV" {class: fatto}
-  review: "4 · Review + QA\n1 Approve obbligatoria\nprova manuale (#20)" {class: sprint1}
+  ci: "3 · CI (3 job)\nbackend · frontend\nCompose (nginx) + 13 CSV" {class: fatto}
+  review: "4 · Review + QA\n1 Approve obbligatoria\nprova manuale (#20 chiusa)" {class: fatto}
   main: "5 · main\nprotezione-main\ncheck obbligatori (#11)" {class: fatto}
 
   branch -> pr -> ci -> review -> main: {class: f-neutra}
@@ -35,4 +35,17 @@ merge: "Stato dei merge di fondazione (#11)" {
   pr10 -> check: {class: f-fatto}
 }
 
-giro -> merge: {class: invisibile}
+compose: "Docker Compose · 5 servizi su main (#6, #9, #46)" {
+  class: area
+  grid-rows: 1
+  grid-columns: 5
+  grid-gap: 24
+
+  db: "db · postgres:17\n127.0.0.1:5433 · TZ=UTC" {class: fatto}
+  migrate: "migrate · dbmate\n3 migrazioni SQL" {class: fatto}
+  seed: "seed · 13 CSV\nHEADER match" {class: fatto}
+  backend: "backend · Node 22\n:3000 · /api/salute" {class: fatto}
+  frontend: "frontend · nginx\nporta 8080 · proxy /api (#46)" {class: fatto}
+}
+
+giro -> compose -> merge: {class: invisibile}

@@ -20,14 +20,14 @@ piattaforma: "Piattaforma applicativa · Docker Compose" {
   label.near: top-left
   direction: down
 
-  frontend: "Frontend · React 19 + Vite\n8 viste · login e lista impianti su main\nPR #31 in revisione\nClicca per esplorare →" {
-    class: revisione
+  frontend: "Frontend · React 19 + Vite · nginx :8080\nlogin, area socio, impianti su main · in Compose (#46)\nPR #45 in revisione (dopo #44) · Clicca per esplorare →" {
+    class: fatto
     icon: ./icons/react.svg
     link: "#frontend"
-    tooltip: "Clicca per aprire struttura React, stato Sprint 1 e codice reale"
+    tooltip: "Clicca per aprire struttura React, Compose nginx e codice reale"
   }
 
-  backend: "Backend · Node 22 + Express 5\nJWT · area socio · segnalazioni LLM\n106 test su main · Clicca per esplorare →" {
+  backend: "Backend · Node 22 + Express 5\nJWT · area socio · segnalazioni LLM\n120 test su main · PR #44 in revisione · Clicca →" {
     class: fatto
     link: "#backend"
     tooltip: "Clicca per aprire pipeline Express, endpoint e codice reale"
@@ -41,7 +41,7 @@ piattaforma: "Piattaforma applicativa · Docker Compose" {
     tooltip: "Clicca per aprire il modello ER, Compose e SQL reale"
   }
 
-  frontend -> backend: "HTTP JSON /api · Bearer JWT (US-01)" {class: f-revisione}
+  frontend -> backend: "HTTP JSON /api (proxy nginx) · Bearer JWT" {class: f-fatto}
   backend -> db: "SQL (pg.Pool · NUMERIC → number)" {class: f-fatto}
 }
 
@@ -70,7 +70,7 @@ dati: "Pipeline Dati · Python (Team DA)" {
     tooltip: "Clicca per pipeline Python, configurazioni e codice reale"
   }
 
-  batch: "Batch offline & Modelli\nprevisioni · anomalie · ripartizione\nSprint 1-2 (#19, US-11)\nClicca per esplorare →" {
+  batch: "Batch offline & Modelli\n#48 su main · #49 in revisione\nSprint 1-2 (#19 aperta, US-11)\nClicca per esplorare →" {
     class: sprint1
     link: "#dati"
     tooltip: "Clicca per pipeline Python, prompt LLM e modelli"
@@ -87,19 +87,19 @@ devops: "GitHub · CI, Piano Sprint 1 e Storico" {
   grid-columns: 3
   grid-gap: 32
 
-  ci: "CI GitHub Actions · 3 job\nPR #10 su main (3/3 verdi)\nClicca per esplorare →" {
+  ci: "CI GitHub Actions · 3 job\nPR #10 e #46 su main · Compose nginx\nClicca per esplorare →" {
     class: fatto
     link: "#devops"
     tooltip: "Clicca per i 3 job della CI, Compose e processo Git"
   }
 
-  sprint1: "Piano Sprint 1 · 11 Issue\n6 chiuse · tappa ven 4 dic\nClicca per le dipendenze →" {
+  sprint1: "Piano Sprint 1 · 11 Issue\n10 chiuse · aperta solo #19\nClicca per le dipendenze →" {
     class: sprint1
     link: "#sprint1"
     tooltip: "Clicca per il grafo delle dipendenze dello Sprint 1"
   }
 
-  storico: "Storico GitHub · Timeline\n14 PR unite · 4 aperte · 3 chiuse\nClicca per la linea temporale →" {
+  storico: "Storico GitHub · Timeline\n30 PR unite · 5 in revisione · 3 chiuse\nClicca per la linea temporale →" {
     class: fatto
     link: "#storico"
     tooltip: "Clicca per la timeline verticale di tutte le PR"
