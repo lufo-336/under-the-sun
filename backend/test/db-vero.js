@@ -27,12 +27,16 @@ export async function creaDbVero() {
     await pg.exec(parteUp(await readFile(CARTELLA_MIGRAZIONI + nome, 'utf8')));
   }
 
+  const query = async (sql, params) => {
+    const r = await pg.query(sql, params);
+    return { ...r, rowCount: r.affectedRows ?? null };
+  };
+
   return {
     // PGlite chiama affectedRows quello che pg chiama rowCount.
-    query: async (sql, params) => {
-      const r = await pg.query(sql, params);
-      return { ...r, rowCount: r.affectedRows ?? null };
-    },
+    query,
+    // Per i test che usano una transazione (BEGIN/COMMIT): una sola connessione, come pg.
+    connect: async () => ({ query, release: () => {} }),
     exec: (sql) => pg.exec(sql),
     close: () => pg.close(),
   };
