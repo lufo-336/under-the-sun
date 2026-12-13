@@ -1,0 +1,24 @@
+// Codespace per provare il portale dal browser, senza installare niente.
+// All'avvio lancia avvia-demo.sh: database, dati, account di prova, backend e frontend.
+// Guida: docs/provare-il-portale.md
+{
+  "name": "UnderTheSun (portale di prova)",
+  // Immagine predefinita dei Codespaces: ha già Docker, Node, Python e unzip.
+  "image": "mcr.microsoft.com/devcontainers/universal:2",
+  "hostRequirements": {
+    "cpus": 2,
+    "memory": "8gb"
+  },
+  "postStartCommand": "bash avvia-demo.sh",
+  "forwardPorts": [8080],
+  "portsAttributes": {
+    "8080": { "label": "Portale UnderTheSun", "onAutoForward": "openBrowser" },
+    "3000": { "label": "API backend", "onAutoForward": "silent" },
+    "5433": { "label": "PostgreSQL", "onAutoForward": "silent" }
+  },
+  "customizations": {
+    "codespaces": {
+      "openFiles": ["docs/provare-il-portale.md"]
+    }
+  }
+}

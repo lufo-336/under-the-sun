@@ -39,6 +39,7 @@ compose.yaml servizi Docker
 - [Architettura e modello dati](docs/architettura.md)
 - [Contratto API](docs/api.md)
 - [Brief per il team dati](docs/team-dati.md) ← **data analyst: partite da qui**
+- [Provare il portale](docs/provare-il-portale.md): Codespace o Docker Desktop, un comando
 - [Guida rapida a Git](docs/git.md) ← **mai usato Git? leggi qui**
 - [Mappa interattiva dell'architettura](https://lufo-336.github.io/under-the-sun/) ([guida](docs/mappa/README.md)): schema cliccabile e animato online, con lo stato di ogni pezzo e lo storico di quello che è stato fatto (in locale: `docs/mappa/out/index.html`)
 
@@ -59,18 +60,29 @@ Ogni SAL segue la stessa scaletta: come siamo organizzati, chi ha fatto cosa, co
 
 Dettagli, ruoli e chi fa cosa: [docs/piano-di-progetto.md](docs/piano-di-progetto.md) ([PDF](docs/piano-di-progetto.pdf)).
 
-## Avvio (database e backend)
+## Provare il portale (un comando)
+
+Per vedere il portale girare con i dati del progetto, anche senza conoscere Docker: **[docs/provare-il-portale.md](docs/provare-il-portale.md)**. Nel browser con un Codespace (**Code → Codespaces → Create codespace on main**, niente da installare) oppure sul proprio PC con Docker Desktop:
+
+```bash
+bash avvia-demo.sh                                       # macOS, Linux, Git Bash
+powershell -ExecutionPolicy Bypass -File .\avvia-demo.ps1  # Windows
+```
+
+## Avvio (database, backend e frontend)
 
 Serve Docker Desktop (o Docker con Compose).
 
 ```bash
 cp .env.example .env             # una volta sola
-docker compose up -d --build     # Postgres + schema (localhost:5433) + backend (localhost:3000)
+docker compose up -d --build     # Postgres + schema (localhost:5433), backend (localhost:3000) e frontend (localhost:8080)
 docker compose run --rm seed     # carica i CSV di data/esempi
 docker compose exec backend npm run crea-utenti   # account di prova
 docker compose exec backend npm run classifica -- --prova   # classifica con l'LLM le segnalazioni senza classificazione, senza scrivere
 docker compose down -v           # ripartire da zero (cancella i dati)
 ```
+
+Il portale è su http://localhost:8080: nginx serve la build del frontend e inoltra le chiamate `/api` al backend. Per lo sviluppo con ricarica a caldo del frontend: `cd frontend && npm run dev` (Vite inoltra `/api` su `localhost:3000`).
 
 Account di prova ed endpoint pronti: [backend/README.md](backend/README.md).
 
