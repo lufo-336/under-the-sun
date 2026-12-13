@@ -39,6 +39,7 @@ compose.yaml servizi Docker
 - [Architettura e modello dati](docs/architettura.md)
 - [Contratto API](docs/api.md)
 - [Brief per il team dati](docs/team-dati.md) ← **data analyst: partite da qui**
+- [Provare il portale](docs/provare-il-portale.md): Codespace o Docker Desktop, un comando
 - [Guida rapida a Git](docs/git.md) ← **mai usato Git? leggi qui**
 - [Mappa interattiva dell'architettura](https://lufo-336.github.io/under-the-sun/) ([guida](docs/mappa/README.md)): schema cliccabile e animato online, con lo stato di ogni pezzo e lo storico di quello che è stato fatto (in locale: `docs/mappa/out/index.html`)
 
@@ -58,6 +59,15 @@ React · Node + Express · PostgreSQL · Python (pandas, scikit-learn) · LLM vi
 Ogni SAL segue la stessa scaletta: come siamo organizzati, chi ha fatto cosa, cosa si farà poi, scelte operate sull'architettura.
 
 Dettagli, ruoli e chi fa cosa: [docs/piano-di-progetto.md](docs/piano-di-progetto.md) ([PDF](docs/piano-di-progetto.pdf)).
+
+## Provare il portale (un comando)
+
+Per vedere il portale girare con i dati del progetto, anche senza conoscere Docker: **[docs/provare-il-portale.md](docs/provare-il-portale.md)**. Nel browser con un Codespace (**Code → Codespaces → Create codespace on main**, niente da installare) oppure sul proprio PC con Docker Desktop:
+
+```bash
+bash avvia-demo.sh                                       # macOS, Linux, Git Bash
+powershell -ExecutionPolicy Bypass -File .\avvia-demo.ps1  # Windows
+```
 
 ## Avvio (database, backend e frontend)
 
