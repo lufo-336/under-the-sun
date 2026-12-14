@@ -13,3 +13,6 @@ requests==2.34.2
 holidays==0.109
 Faker==40.54.0
 matplotlib==3.11.2
+
+# Scrittura nel database (data/batch/scrivi_previsioni.py)
+psycopg[binary]==3.3.10
