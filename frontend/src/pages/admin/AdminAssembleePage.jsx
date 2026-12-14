@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { CalendarDays, ChevronDown, Sparkles } from 'lucide-react'
 import verbaliService from '../../services/verbaliService'
 import { formatShortDate } from '../../utils/formatters'
+import { EmptyState, ErrorState, LoadingState } from '../../components/AsyncState'
 
 const messaggioErrore = (errore) => errore?.message || 'Impossibile caricare i verbali.'
 
@@ -78,19 +79,12 @@ export default function AdminAssembleePage() {
 
   return (
     <div className="space-y-5">
-      {caricamento && <p role="status" className="text-sm text-muted-foreground">Caricamento verbali…</p>}
-      {errore && (
-        <div className="rounded-2xl border border-border bg-card p-5 shadow-soft">
-          <p role="alert" className="text-sm font-semibold text-destructive-foreground">{errore}</p>
-          <button type="button" onClick={ricaricaElenco} className="mt-3 h-9 rounded-lg bg-secondary px-3 text-sm font-semibold text-secondary-foreground transition hover:bg-secondary/80">
-            Riprova
-          </button>
-        </div>
-      )}
+      {caricamento && <LoadingState message="Caricamento verbali…" compact />}
+      {errore && <ErrorState message={errore} onRetry={ricaricaElenco} />}
       {!caricamento && !errore && verbali.length === 0 && (
-        <p className="text-sm text-muted-foreground">Nessun verbale disponibile.</p>
+        <EmptyState message="Nessun verbale disponibile." compact />
       )}
-      {verbali.map((verbale) => {
+      {!caricamento && !errore && verbali.length > 0 && verbali.map((verbale) => {
         const isExpanded = expandedIds.includes(verbale.id)
         return (
           <article key={verbale.id} className="rounded-2xl border border-border bg-card p-5 shadow-soft sm:p-6">
