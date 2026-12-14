@@ -31,31 +31,12 @@ npm run preview
 
 ## Avvio completo con Docker
 
-Dalla cartella principale del repository:
+Per avviare database, backend e frontend insieme segui il [README principale](../README.md) o [docs/provare-il-portale.md](../docs/provare-il-portale.md). Il frontend è servito su `http://localhost:8080`; gli account di prova sono elencati nella stessa guida.
 
-```powershell
-Copy-Item .env.example .env
-docker compose up --build
-```
-
-Poi aprire `http://localhost:8080`. La configurazione completa viene caricata da `compose.yaml` e include database, migrazioni, seed opzionale, backend e frontend.
-
-## Account demo
-
-Dopo aver caricato i dati di prova, la pagina di login offre accessi rapidi con le seguenti password:
-
-| Ruolo | Email | Password |
-|---|---|---|
-| Socio | `socio1@example.com` | `prova1234` |
-| Operatore | `operatore@example.com` | `prova1234` |
-| Admin | `admin@example.com` | `prova1234` |
-
-## Test e verifica
+## Test
 
 ```powershell
 npm test
-npm run lint
-npm run build
 ```
 
 - `npm test`: esegue i test Vitest e Testing Library.
