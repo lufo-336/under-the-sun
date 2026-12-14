@@ -20,6 +20,12 @@ export default function AppLayout({ role, navItems, title, subtitle, children })
   const showSidebar = role !== 'login'
   return (
     <div className="min-h-screen bg-page">
+      <a
+        href="#contenuto-principale"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-card focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-foreground focus:shadow-soft"
+      >
+        Vai al contenuto principale
+      </a>
       <UserBar role={role} />
 
       <div className="mx-auto flex max-w-7xl gap-6 px-4 pb-28 pt-6 lg:pb-10">
@@ -31,7 +37,7 @@ export default function AppLayout({ role, navItems, title, subtitle, children })
           </aside>
         )}
 
-        <main className="min-w-0 flex-1">
+        <main id="contenuto-principale" tabIndex={-1} className="min-w-0 flex-1">
           {showSidebar && <div className="mb-5 lg:hidden"><Logo /></div>}
           {title && (
             <header className="mb-6">
