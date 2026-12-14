@@ -20,7 +20,9 @@ export const impiantiService = {
       if (errore?.status) throw errore
       return { dati: impiantiDemo, demo: true }
     }
-  }
+  },
+  produzione: (id, { da, a, granularita }) =>
+    apiClient.get(`/impianti/${id}/produzione?${new URLSearchParams({ da, a, granularita })}`)
 }
 
 export default impiantiService
