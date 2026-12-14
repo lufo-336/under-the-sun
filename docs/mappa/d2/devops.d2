@@ -11,9 +11,9 @@ giro: "Il giro di ogni modifica su under-the-sun" {
 
   branch: "1 · Branch\nbackend/… · frontend/…\ndati/… · devops/…" {class: fatto}
   pr: "2 · Pull Request\nrevisore indicato\nall'apertura" {class: fatto}
-  ci: "3 · CI (3 job)\nbackend · frontend\nCompose (nginx) + 13 CSV" {class: fatto}
+  ci: "3 · CI (5 check)\nbackend · frontend · Compose\navvio demo bash + pwsh" {class: fatto}
   review: "4 · Review + QA\n1 Approve obbligatoria\nprova manuale (#20 chiusa)" {class: fatto}
-  main: "5 · main\nprotezione-main\ncheck obbligatori (#11)" {class: fatto}
+  main: "5 · main\nprotezione-main\n5 check obbligatori (13 dic)" {class: fatto}
 
   branch -> pr -> ci -> review -> main: {class: f-neutra}
 }
@@ -28,7 +28,7 @@ merge: "Stato dei merge di fondazione (#11)" {
   pr8: "PR #8 · Dati\nunita su main" {class: fatto}
   pr9: "PR #9 · Backend\nunita su main" {class: fatto}
   pr10: "PR #10 · CI\nunita su main · 27 nov\n3/3 verdi" {class: fatto}
-  check: "Check CI obbligatori\nsu protezione-main\nattivi dal 30 nov (#11)" {class: fatto}
+  check: "Check CI obbligatori\nattivi dal 30 nov (#11)\n5 dal 13 dic (#47)" {class: fatto}
 
   pr6 -> pr8 -> pr9: {class: f-fatto}
   pr9 -> pr10: {class: f-fatto}
