@@ -84,7 +84,7 @@ export default function SocioSimulatorePage() {
         {
           icon: Leaf,
           label: 'CO2 evitata',
-          current: '—',
+          current: `${formatLocalNumber(risultato.confronto_attuale.co2_evitata_kg)} kg`,
           estimated: `${formatLocalNumber(risultato.co2_evitata_kg_stimata)} kg`
         }
       ]

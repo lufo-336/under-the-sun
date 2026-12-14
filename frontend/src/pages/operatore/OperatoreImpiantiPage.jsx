@@ -27,14 +27,14 @@ const messaggioErrore = (errore, fallback = 'Impossibile caricare i dati.') => {
   return errore?.message || fallback
 }
 
-const annoCorrente = new Date().getFullYear()
-const parametriProduzione = {
-  da: `${annoCorrente}-01-01`,
-  a: `${annoCorrente + 1}-01-01`,
-  granularita: 'giorno'
-}
+const annoDemo = 2026
 
-async function caricaProduzione(impiantoId) {
+async function caricaProduzione(impiantoId, anno) {
+  const parametriProduzione = {
+    da: `${anno}-01-01`,
+    a: `${anno + 1}-01-01`,
+    granularita: 'giorno'
+  }
   const serie = await impiantiService.produzione(impiantoId, parametriProduzione)
   if (!Array.isArray(serie)) {
     throw new Error('La risposta del server per la produzione non è valida.')
@@ -53,6 +53,7 @@ function health(openCount) {
 export default function OperatoreImpiantiPage() {
   const [impianti, setImpianti] = useState([])
   const [selectedImpiantoId, setSelectedImpiantoId] = useState('')
+  const [selectedYear, setSelectedYear] = useState(annoDemo)
   const [anomalieState, setAnomalieState] = useState([])
   const [produzione, setProduzione] = useState([])
   const [caricamento, setCaricamento] = useState(true)
@@ -100,7 +101,7 @@ export default function OperatoreImpiantiPage() {
     const impiantoId = Number(selectedImpiantoId)
     let attivo = true
 
-    caricaProduzione(impiantoId)
+    caricaProduzione(impiantoId, selectedYear)
       .then((serie) => {
         if (attivo) setProduzione(serie)
       })
@@ -129,7 +130,7 @@ export default function OperatoreImpiantiPage() {
     return () => {
       attivo = false
     }
-  }, [selectedImpiantoId, datiDemo, tentativo, tentativoDettaglio])
+  }, [selectedImpiantoId, selectedYear, datiDemo, tentativo, tentativoDettaglio])
 
   const ricaricaImpianti = () => {
     setCaricamento(true)
@@ -157,6 +158,14 @@ export default function OperatoreImpiantiPage() {
       setProduzioneCaricamento(true)
       setAnomalieCaricamento(true)
     }
+  }
+
+  const cambiaAnno = (nuovoAnno) => {
+    if (nuovoAnno === selectedYear) return
+    setProduzioneCaricamento(true)
+    setProduzioneErrore('')
+    setProduzione([])
+    setSelectedYear(nuovoAnno)
   }
 
   const selectedImpianto = impianti.find((impianto) => Number(impianto.id) === Number(selectedImpiantoId)) ?? impianti[0]
@@ -246,6 +255,31 @@ export default function OperatoreImpiantiPage() {
           Nessun impianto disponibile.
         </p>
       )}
+
+      <div>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <h2 className="text-lg font-semibold">Impianti</h2>
+          <div className="flex gap-2">
+            <button
+              onClick={() => cambiaAnno(2026)}
+              className={`rounded-lg px-3 py-1 text-sm font-semibold transition ${selectedYear === 2026 ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:bg-muted/80'}`}
+            >
+              2026
+            </button>
+            <button
+              onClick={() => cambiaAnno(2025)}
+              className={`rounded-lg px-3 py-1 text-sm font-semibold transition ${selectedYear === 2025 ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground hover:bg-muted/80'}`}
+            >
+              2025
+            </button>
+          </div>
+        </div>
+        <p className="mt-1 text-sm text-muted-foreground">
+          {selectedYear === annoDemo
+            ? 'Anno attuale'
+            : `Produzione e anomalie per l'anno ${selectedYear}`}
+        </p>
+      </div>
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {impianti.map((impianto) => {

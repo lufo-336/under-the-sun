@@ -21,8 +21,6 @@ const serie = [
   { key: 'kwh_condivisi', label: 'kWh condivisi', color: 'var(--chart-1)' }
 ]
 
-const annoCorrente = new Date().getFullYear()
-
 const costruisciMetriche = (kpi) => [
   { label: 'Soci', value: kpi.soci, helper: 'Totale iscritti', tone: 'slate', icon: Users },
   { label: 'Impianti', value: kpi.impianti, helper: 'Strutture attive', tone: 'slate', icon: Factory },
@@ -42,7 +40,7 @@ const messaggioErrore = (errore) => {
 }
 
 export default function AdminKpiPage() {
-  const anno = annoCorrente
+  const [anno, setAnno] = useState(2026)
   const [kpi, setKpi] = useState(null)
   const [energia, setEnergia] = useState([])
   const [caricamento, setCaricamento] = useState(true)
@@ -82,8 +80,32 @@ export default function AdminKpiPage() {
     setTentativo((corrente) => corrente + 1)
   }
 
+  const cambiaAnno = (nuovoAnno) => {
+    if (nuovoAnno === anno) return
+    setCaricamento(true)
+    setErrore('')
+    setKpi(null)
+    setEnergia([])
+    setAnno(nuovoAnno)
+  }
+
   return (
     <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <label className="grid min-w-32 gap-1.5 text-xs font-semibold text-muted-foreground">
+          Anno
+          <select
+            value={anno}
+            onChange={(event) => cambiaAnno(Number(event.target.value))}
+            disabled={caricamento}
+            className="h-10 rounded-xl border border-input bg-card px-3 text-sm text-foreground disabled:opacity-60"
+          >
+            <option value={2026}>2026</option>
+            <option value={2025}>2025</option>
+          </select>
+        </label>
+      </div>
+
       {caricamento && !kpi && (
         <p role="status" className="rounded-2xl border border-border bg-card p-6 text-sm text-muted-foreground shadow-soft">
           Caricamento KPI…
