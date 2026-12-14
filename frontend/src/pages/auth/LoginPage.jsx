@@ -75,7 +75,7 @@ export default function LoginPage() {
   return (
     <div className="grid min-h-[calc(100vh-44px)] place-items-center bg-page px-4 py-10">
       <div className="w-full max-w-md">
-        <div className="rounded-3xl border border-border bg-card p-7 shadow-soft sm:p-9">
+        <div className="rounded-3xl border border-border bg-card p-5 shadow-soft sm:p-9">
           <div className="flex min-w-0 items-center gap-2.5">
             <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-gradient-sun text-primary-foreground shadow-glow">
               <Sun className="h-7 w-7" aria-hidden="true" />
@@ -121,7 +121,7 @@ export default function LoginPage() {
           <div className="my-6 flex items-center gap-3 text-xs text-muted-foreground">
             <span className="h-px flex-1 bg-border" /> Accesso demo <span className="h-px flex-1 bg-border" />
           </div>
-          <div className="grid grid-cols-3 gap-2">
+          <div className="grid grid-cols-1 gap-2 min-[380px]:grid-cols-3">
             {roles.map(({ key, label, icon: Icon }) => (
               <button
                 key={key}

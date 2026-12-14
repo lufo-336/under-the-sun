@@ -292,7 +292,7 @@ export default function OperatoreImpiantiPage() {
               key={impianto.id}
               type="button"
               onClick={() => selezionaImpianto(Number(impianto.id))}
-              className={`rounded-2xl border bg-card p-5 text-left shadow-soft transition hover:-translate-y-0.5 ${Number(selectedImpiantoId) === Number(impianto.id) ? 'border-primary ring-2 ring-primary/20' : 'border-border'}`}
+              className={`min-w-0 rounded-2xl border bg-card p-4 text-left shadow-soft transition hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:p-5 ${Number(selectedImpiantoId) === Number(impianto.id) ? 'border-primary ring-2 ring-primary/20' : 'border-border'}`}
             >
               <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-2">
                 <p className="truncate font-bold text-foreground">{impianto.nome}</p>
