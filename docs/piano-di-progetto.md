@@ -69,12 +69,12 @@ Forma: *come [chi] voglio [cosa] per [perché]*. Priorità: **I** = indispensabi
 | US‑01 | socio, entrare con email e password e vedere **solo i miei** dati | un socio che chiede i dati di un altro riceve 403 | I | 1 | Stefano, Mirko |
 | US‑02 | socio, vedere i miei consumi reali e previsti per giorno e per mese | grafico con dati presi dal DB, non scritti nel codice | I | 1 | Mirko, Stefano |
 | US‑03 | socio, vedere kWh condivisi, incentivo e CO2 evitata del mese | i numeri coincidono con la tabella di ripartizione | I | 2 | Mirko, team dati |
-| US‑04 | socio, simulare quanto risparmio spostando i consumi | cambio un input e la stima si aggiorna | I | 2–3 | Mirko (backend e pagina, #44 e #45), Stefano (review) |
+| US‑04 | socio, simulare quanto risparmio spostando i consumi | cambio un input e la stima si aggiorna | I | 2 | Mirko (backend e pagina, #44 e #45) |
 | US‑05 | socio, inviare una segnalazione e vederne lo stato | salvata anche se l'LLM non risponde | I | 1–2 | Stefano, Mirko |
-| US‑06 | operatore, vedere produzione e previsione di ogni impianto | grafico reale contro previsto | I | 2–3 | Mirko (#44 e #45), Stefano (review) |
+| US‑06 | operatore, vedere produzione e previsione di ogni impianto | grafico reale contro previsto | I | 2–3 | Mirko (#44 e #45), Luca (previsioni, US-11) |
 | US‑07 | operatore, vedere le anomalie aperte e chiuderle | una volta chiusa resta chiusa dopo il batch | I | 2–3 | Mirko (#44 e #45), Luca (batch, US-11) |
-| US‑08 | operatore, avere le segnalazioni ordinate per urgenza e correggerne la categoria | si vedono sia la categoria dell'LLM sia quella corretta | I | 2–3 | Mirko (#44 e #45), Stefano (review) |
-| US‑09 | admin, vedere gli indicatori della comunità | i totali coincidono con la somma per socio | I | 2–3 | Mirko (#44 e #45), Stefano (review) |
+| US‑08 | operatore, avere le segnalazioni ordinate per urgenza e correggerne la categoria | si vedono sia la categoria dell'LLM sia quella corretta | I | 2 | Mirko (#44 e #45) |
+| US‑09 | admin, vedere gli indicatori della comunità | i totali coincidono con la somma per socio | I | 2 | Mirko (#44 e #45) |
 | US‑10 | team dati, caricare i CSV nel DB con un comando | DB vuoto → dati caricati senza errori | I | 0 | Luca |
 | US‑11 | team dati, lanciare i batch che scrivono nel DB | previsioni, anomalie e ripartizione visibili nel portale | I | 3 | Luca, team dati |
 | US‑12 | team dati, misurare l'accuratezza della classificazione | un numero ("x % di categorie giuste") nel report | I | 2 | team dati |
@@ -200,7 +200,7 @@ I compiti sono le **Issue #11–#20 e #25** su GitHub, nella milestone *Sprint 1
 | Luca + Francesco | batch che scrivono nel DB (US-11) |
 | Team dati | accuratezza della classificazione (US-12); numeri per la presentazione: CO2, risparmi, accuratezza dei modelli |
 
-**Com'è andata** (14 dic): uniti su `main` il frontend in Compose (PR #46), l'avvio con un comando e il Codespace (#47), gli script del simulatore e dei numeri (#48), la misura del prompt LLM (#49) e la regola della CO2 (#50); dal 13 dic i check obbligatori su `main` sono 5. Restano in revisione gli endpoint e le pagine dello Sprint 2 (PR #44 e #45).
+**Com'è andata** (14 dic): uniti su `main` il frontend in Compose (PR #46), l'avvio con un comando e il Codespace (#47), gli script del simulatore e dei numeri (#48), la misura del prompt LLM (#49) e la regola della CO2 (#50); dal 13 dic i check obbligatori su `main` sono 5. Il 14 dic sono entrati anche gli endpoint e le pagine dello Sprint 2 (PR #44 e #45): simulatore con la formula del team dati, KPI, impianti, anomalie e coda delle segnalazioni usano i dati veri.
 
 ### Sprint 3 — Chiudere le storie (15 dic → inizio gennaio)
 
@@ -208,9 +208,9 @@ Obiettivo: tutte le storie **I** su `main` e le **U** fatte. I compiti sono Issu
 
 | Chi | Cosa |
 |---|---|
-| Mirko | correzioni e merge di #44 e #45 (US-04, 06–09); pagina impianti dell'operatore con le segnalazioni vicine all'anomalia (US-15) |
-| Stefano | storico bollette del socio, dal contratto alla pagina (US-16); secondo revisore della #44; se avanza tempo, pagina admin dei soci (US-17) |
-| Geoffrey | sintesi dei verbali con l'LLM (US-14); backend di US-15, prima il contratto e poi il codice; giro di prova di #44 e #45 insieme; Dependabot |
+| Mirko | test del simulatore con i valori attesi di `simulatore_riferimento.py --casi-prova` e piccole pulizie emerse nella review della #44; migliorie del frontend (test, accessibilità, layout); pagina impianti dell'operatore con le segnalazioni vicine all'anomalia (US-15) |
+| Stefano | storico bollette del socio, dal contratto alla pagina (US-16); review delle PR di Mirko; se avanza tempo, pagina admin dei soci (US-17) |
+| Geoffrey | sintesi dei verbali con l'LLM (US-14); backend di US-15, prima il contratto e poi il codice; giro di prova del portale su `main` col dataset completo; Dependabot |
 | Luca | batch che scrivono previsioni e anomalie nel DB (US-11, con il team dati; un'anomalia chiusa resta chiusa, US-07); review e merge |
 
 ### Sprint 4 — Rifinitura e demo (gennaio 2027)
