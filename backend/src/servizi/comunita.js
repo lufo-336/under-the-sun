@@ -1,9 +1,8 @@
 // KPI e serie energetiche della comunità (operatore, admin).
 //
-// - I KPI dell'anno sommano la ripartizione mensile per socio: per US-09 i totali
-//   coincidono con la somma per socio.
-// - L'energia condivisa è min(immessa, prelevata) ora per ora, poi aggregata: non si può
-//   fare LEAST sui totali di periodo (le ore non si compensano tra loro).
+// - I KPI dell'anno sommano la ripartizione mensile per socio per condivisione e incentivo.
+// - La CO2 comunitaria è produzione totale × fattore CO2, come deciso dal team dati.
+// - L'energia condivisa è min(immessa, prelevata) ora per ora, poi aggregata.
 
 import { UNITA } from './consumi.js';
 
@@ -19,8 +18,11 @@ const SQL_KPI = `
        WHERE extract(year FROM mese)::int = $1::int) AS kwh_condivisi,
     (SELECT coalesce(sum(incentivo_eur), 0) FROM ripartizione_mensile
        WHERE extract(year FROM mese)::int = $1::int) AS incentivo_eur,
-    (SELECT coalesce(sum(co2_evitata_kg), 0) FROM ripartizione_mensile
-       WHERE extract(year FROM mese)::int = $1::int) AS co2_evitata_kg,
+    ((SELECT coalesce(sum(kwh), 0) FROM produzione_oraria
+        WHERE ts >= make_timestamptz($1::int, 1, 1, 0, 0, 0, 'UTC')
+          AND ts <  make_timestamptz($1::int + 1, 1, 1, 0, 0, 0, 'UTC'))
+     * (SELECT coalesce(max(valore::numeric), 0) FROM parametro
+        WHERE chiave = 'fattore_co2_kg_kwh')) AS co2_evitata_kg,
     (SELECT count(*)::int FROM anomalia WHERE stato = 'aperta') AS anomalie_aperte,
     (SELECT count(*)::int FROM segnalazione WHERE stato = 'aperta') AS segnalazioni_aperte`;
 
@@ -56,7 +58,8 @@ const SQL_ENERGIA = `
     SELECT co.ts, sum(co.kwh) AS kwh
     FROM consumo_orario co
     JOIN socio s ON co.socio_id = s.id
-    WHERE co.ts >= $1 AND co.ts < $2 AND co.ts >= s.data_adesione
+    WHERE co.ts >= $1 AND co.ts < $2
+      AND co.ts >= s.data_adesione::timestamp AT TIME ZONE 'UTC'
     GROUP BY co.ts
   ),
   oraria AS (
