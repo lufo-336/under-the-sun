@@ -1,7 +1,9 @@
 # UnderTheSun — piano di progetto
 
-> **v0.2** · aggiornato al 23 nov 2026 · team PlusUltra
+> **v0.3** · aggiornato al 14 dic 2026 · team PlusUltra
 > Cosa costruiamo, come è fatto, chi fa cosa e quando. Tutto è una proposta: ditemi cosa non va.
+>
+> **Novità della v0.3**: il SAL col cliente passa a gennaio 2027, quindi gli sprint diventano quattro: lo Sprint 3 chiude le storie indispensabili e utili, lo Sprint 4 è solo rifinitura e demo. Nuove assegnazioni nelle sezioni 5, 8 e 9; i compiti dello Sprint 3 sono Issue nella milestone *Sprint 3*.
 >
 > **Novità della v0.2**: calendario aggiornato dopo il SAL 1 (mini SAL col cliente il 27 nov, SAL finale col cliente il 18 dic, presentazione finale a gennaio 2027), scaletta dei SAL, stato dello Sprint 0, Issue dello Sprint 1 e mappa interattiva dell'architettura.
 
@@ -44,7 +46,7 @@ Regola di privacy: il socio vede **solo i propri dati**; l'operatore vede gli im
 
 ## 4. Cinque storie
 
-Sono anche il **copione della demo** per il SAL finale col cliente (18 dicembre) e per la presentazione finale di gennaio: se queste cinque storie funzionano dal vivo, il progetto è riuscito.
+Sono anche il **copione della demo** per il SAL col cliente (gennaio 2027) e per la presentazione finale di gennaio: se queste cinque storie funzionano dal vivo, il progetto è riuscito.
 
 **Maria a fine mese.** Maria entra nel portale dal telefono. In alto vede tre numeri: i kWh che ha consumato a ottobre, i 6,40 € di incentivo che le spettano e i 18 kg di CO2 evitata. Sotto, un grafico mette a confronto i suoi consumi con la previsione: a metà mese c'è un picco, e lei si ricorda della lavatrice rotta che girava a vuoto.
 
@@ -67,20 +69,20 @@ Forma: *come [chi] voglio [cosa] per [perché]*. Priorità: **I** = indispensabi
 | US‑01 | socio, entrare con email e password e vedere **solo i miei** dati | un socio che chiede i dati di un altro riceve 403 | I | 1 | Stefano, Mirko |
 | US‑02 | socio, vedere i miei consumi reali e previsti per giorno e per mese | grafico con dati presi dal DB, non scritti nel codice | I | 1 | Mirko, Stefano |
 | US‑03 | socio, vedere kWh condivisi, incentivo e CO2 evitata del mese | i numeri coincidono con la tabella di ripartizione | I | 2 | Mirko, team dati |
-| US‑04 | socio, simulare quanto risparmio spostando i consumi | cambio un input e la stima si aggiorna | I | 2 | Stefano, Mirko |
+| US‑04 | socio, simulare quanto risparmio spostando i consumi | cambio un input e la stima si aggiorna | I | 2 | Mirko (backend e pagina, #44 e #45) |
 | US‑05 | socio, inviare una segnalazione e vederne lo stato | salvata anche se l'LLM non risponde | I | 1–2 | Stefano, Mirko |
-| US‑06 | operatore, vedere produzione e previsione di ogni impianto | grafico reale contro previsto | I | 2 | Mirko, Stefano |
-| US‑07 | operatore, vedere le anomalie aperte e chiuderle | una volta chiusa resta chiusa dopo il batch | I | 2 | Stefano, Mirko |
-| US‑08 | operatore, avere le segnalazioni ordinate per urgenza e correggerne la categoria | si vedono sia la categoria dell'LLM sia quella corretta | I | 2 | Stefano, Mirko |
-| US‑09 | admin, vedere gli indicatori della comunità | i totali coincidono con la somma per socio | I | 2 | Mirko, Stefano |
+| US‑06 | operatore, vedere produzione e previsione di ogni impianto | grafico reale contro previsto | I | 2–3 | Mirko (#44 e #45), Luca (previsioni, US-11) |
+| US‑07 | operatore, vedere le anomalie aperte e chiuderle | una volta chiusa resta chiusa dopo il batch | I | 2–3 | Mirko (#44 e #45), Luca (batch, US-11) |
+| US‑08 | operatore, avere le segnalazioni ordinate per urgenza e correggerne la categoria | si vedono sia la categoria dell'LLM sia quella corretta | I | 2 | Mirko (#44 e #45) |
+| US‑09 | admin, vedere gli indicatori della comunità | i totali coincidono con la somma per socio | I | 2 | Mirko (#44 e #45) |
 | US‑10 | team dati, caricare i CSV nel DB con un comando | DB vuoto → dati caricati senza errori | I | 0 | Luca |
-| US‑11 | team dati, lanciare i batch che scrivono nel DB | previsioni, anomalie e ripartizione visibili nel portale | I | 2 | Francesco + DA, Luca |
+| US‑11 | team dati, lanciare i batch che scrivono nel DB | previsioni, anomalie e ripartizione visibili nel portale | I | 3 | Luca, team dati |
 | US‑12 | team dati, misurare l'accuratezza della classificazione | un numero ("x % di categorie giuste") nel report | I | 2 | team dati |
 | US‑13 | sviluppatore, avviare tutto con un comando | `docker compose up` funziona su ogni PC del team | I | 0 | Luca |
-| US‑14 | admin, leggere i verbali con la sintesi dell'LLM | sintesi presente per ogni verbale | U | 1 (backend), 2–3 (sintesi LLM) | Geoffrey (backend), team dati |
-| US‑15 | operatore, vedere vicino a un'anomalia le segnalazioni dello stesso impianto | stesso impianto, stessi giorni | U | 2 | Geoffrey |
-| US‑16 | socio, vedere lo storico delle bollette | elenco mese per mese | U | 2 | Geoffrey |
-| US‑17 | admin, vedere l'elenco dei soci con il dettaglio | filtro per tipo di socio | E | 3 | Geoffrey |
+| US‑14 | admin, leggere i verbali con la sintesi dell'LLM | sintesi presente per ogni verbale | U | 1 (backend), 3 (sintesi LLM) | Geoffrey, team dati (prompt) |
+| US‑15 | operatore, vedere vicino a un'anomalia le segnalazioni dello stesso impianto | stesso impianto, stessi giorni | U | 3 | Geoffrey (backend), Mirko (pagina) |
+| US‑16 | socio, vedere lo storico delle bollette | elenco mese per mese | U | 3 | Stefano |
+| US‑17 | admin, vedere l'elenco dei soci con il dettaglio | filtro per tipo di socio | E | 3, se avanza tempo | Mirko (backend, #44), Stefano (pagina) |
 
 **Fuori dal prototipo**, da citare alla presentazione come sviluppi futuri: iscrizione online di nuovi soci, notifiche via email, app per il telefono, più comunità nello stesso sistema.
 
@@ -133,10 +135,10 @@ Il prototipo deve funzionare un pomeriggio, su un PC, con dati finti. Un prodott
 
 | Persona | Ruolo | Di cosa risponde |
 |---|---|---|
-| **Luca** | Team leader, DevOps | Docker, database e migrazioni, CI, integrazione, merge su `main`, stato settimanale al cliente, presentazione principale |
+| **Luca** | Team leader, DevOps | Docker, database e migrazioni, CI, integrazione, merge su `main`, batch che scrivono nel DB (US-11), copione della demo, presentazione principale |
 | **Stefano** | Backend · vice | API, login e ruoli, simulatore, chiamata all'LLM |
 | **Mirko** | Frontend · vice | wireframe, pagine React, grafici, navigazione per ruolo |
-| **Geoffrey** | Jolly · QA e supporto backend/DevOps | review e **giro di prova** pratico delle PR, endpoint backend dedicati (verbali US-14, storie utili US-15/16), servizio `frontend` in Compose, eventuale ponte Git per il team dati, copione della demo |
+| **Geoffrey** | Jolly · QA e supporto backend/DevOps | review e **giro di prova** pratico delle PR, endpoint backend dedicati (verbali e sintesi US-14, US-15), Dependabot, eventuale ponte Git per il team dati; nello Sprint 4 lavora con Mirko e Stefano sulle prove |
 | **Francesco** | Riferimento del team dati | il punto di contatto unico tra team dati e WSA |
 | **Francesco, Giuseppe, Cecilia** | Team dati | gli obiettivi della sezione 9; si dividono il lavoro tra loro |
 
@@ -157,9 +159,10 @@ Ogni sprint inizia e finisce con un incontro di laboratorio, così si pianifica 
 | ~mar 1 dic, online | punto flessibile (tra il 27 nov e il 9 dic non ci sono incontri) |
 | ven 4 dic · **SAL 2** | chiusura sprint 1 (quel giorno non c'è lezione di laboratorio) |
 | mer 9 dic | punto a metà sprint 2 |
-| lun 14 dic | chiusura sprint 2; da qui niente funzioni nuove |
-| ven 18 dic · **SAL finale col cliente** | il prototipo con le cinque storie |
-| gennaio 2027 (probabilmente 2–3 lezioni) | rifiniture; nell'ultima lezione la **presentazione finale** |
+| lun 14 dic | chiusura sprint 2 |
+| 15 dic → inizio gennaio | **sprint 3**: si chiudono le storie I e U |
+| gennaio 2027 · **SAL col cliente** (data da fissare) | il prototipo con le cinque storie; da qui niente funzioni nuove |
+| gennaio 2027 (probabilmente 2–3 lezioni) | sprint 4: rifiniture; nell'ultima lezione la **presentazione finale** |
 
 **Scaletta di ogni SAL**: come siamo organizzati · chi ha fatto cosa · cosa si farà poi · scelte operate sull'architettura.
 
@@ -197,11 +200,30 @@ I compiti sono le **Issue #11–#20 e #25** su GitHub, nella milestone *Sprint 1
 | Luca + Francesco | batch che scrivono nel DB (US-11) |
 | Team dati | accuratezza della classificazione (US-12); numeri per la presentazione: CO2, risparmi, accuratezza dei modelli |
 
-### Sprint 3 — Rifinitura (14 dic → gennaio)
+**Com'è andata** (14 dic): uniti su `main` il frontend in Compose (PR #46), l'avvio con un comando e il Codespace (#47), gli script del simulatore e dei numeri (#48), la misura del prompt LLM (#49) e la regola della CO2 (#50); dal 13 dic i check obbligatori su `main` sono 5. Il 14 dic sono entrati anche gli endpoint e le pagine dello Sprint 2 (PR #44 e #45): simulatore con la formula del team dati, KPI, impianti, anomalie e coda delle segnalazioni usano i dati veri.
 
-Solo correzioni. SAL finale col cliente il 18 dicembre; a gennaio rifiniture e, nell'ultima lezione, la presentazione finale. Copione della demo (Geoffrey), slide (Luca, con una parte per ciascun gruppo).
+### Sprint 3 — Chiudere le storie (15 dic → inizio gennaio)
 
-**Comunicazione**: sul gruppo WhatsApp ognuno scrive **lunedì e giovedì** tre righe: fatto, prossimo, bloccato. Da lì il team leader prepara lo stato settimanale per il cliente.
+Obiettivo: tutte le storie **I** su `main` e le **U** fatte. I compiti sono Issue nella milestone *Sprint 3*.
+
+| Chi | Cosa |
+|---|---|
+| Mirko | test del simulatore con i valori attesi di `simulatore_riferimento.py --casi-prova` e piccole pulizie emerse nella review della #44; migliorie del frontend (test, accessibilità, layout); pagina impianti dell'operatore con le segnalazioni vicine all'anomalia (US-15) |
+| Stefano | storico bollette del socio, dal contratto alla pagina (US-16); review delle PR di Mirko; se avanza tempo, pagina admin dei soci (US-17) |
+| Geoffrey | sintesi dei verbali con l'LLM (US-14); backend di US-15, prima il contratto e poi il codice; giro di prova del portale su `main` col dataset completo; Dependabot |
+| Luca | batch che scrivono previsioni e anomalie nel DB (US-11, con il team dati; un'anomalia chiusa resta chiusa, US-07); review e merge |
+
+### Sprint 4 — Rifinitura e demo (gennaio 2027)
+
+Solo correzioni, niente funzioni nuove.
+
+| Chi | Cosa |
+|---|---|
+| Mirko + Geoffrey | rifiniture grafiche e versione da telefono; Geoffrey prova le pagine su telefoni e browser diversi |
+| Stefano + Geoffrey | correzioni del backend emerse dalle prove; test che ogni ruolo veda solo i propri dati (403) |
+| Luca | copione della demo sulle cinque storie della sezione 4, provato da un'altra persona; slide (con una parte per ciascun gruppo); PC per la demo |
+
+**Comunicazione**: sul gruppo WhatsApp ognuno scrive **lunedì e giovedì** tre righe: fatto, prossimo, bloccato.
 
 ## 10. Regole di lavoro
 
