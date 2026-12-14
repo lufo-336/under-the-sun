@@ -1,9 +1,11 @@
 import { Router } from 'express';
 import { autentica, richiediRuolo } from '../auth.js';
 import { datiNonValidi } from '../errori.js';
+import { leggiAnno } from '../parametri.js';
 import { consumiSocio, leggiParametriConsumi } from '../servizi/consumi.js';
 import { riepilogoSocio } from '../servizi/riepilogo.js';
 import { creaSegnalazione, elencoSegnalazioni } from '../servizi/segnalazioni.js';
+import { simulaSocio } from '../servizi/simulazione.js';
 
 const MAX_TESTO = 2000;
 
@@ -23,6 +25,21 @@ export function rotteMe({ db, config, llm }) {
   router.get('/consumi', async (req, res) => {
     const parametri = leggiParametriConsumi(req.query);
     res.json(await consumiSocio(db, req.utente.socio_id, parametri));
+  });
+
+  // POST /api/me/simulazione { consumo_annuo_kwh?, quota_spostata_ore_diurne_pct? }:
+  // calcolo al volo, non salva nulla. Senza input usa i dati reali del socio.
+  router.post('/simulazione', async (req, res) => {
+    const corpo = req.body ?? {};
+    const consumoAnnuoKwh = leggiNumeroOpzionale(corpo.consumo_annuo_kwh, 'consumo_annuo_kwh', 0, null);
+    const quotaPct = leggiNumeroOpzionale(
+      corpo.quota_spostata_ore_diurne_pct,
+      'quota_spostata_ore_diurne_pct',
+      0,
+      100,
+    );
+    const anno = leggiAnno(undefined);
+    res.json(await simulaSocio(db, req.utente.socio_id, { consumoAnnuoKwh, quotaPct }, anno));
   });
 
   // GET /api/me/segnalazioni: solo quelle del socio, dalla più recente
@@ -48,14 +65,6 @@ export function rotteMe({ db, config, llm }) {
   return router;
 }
 
-function leggiAnno(valore) {
-  if (valore === undefined) return new Date().getUTCFullYear();
-  if (typeof valore !== 'string' || !/^\d{4}$/.test(valore) || valore < '2000' || valore > '2100') {
-    throw datiNonValidi('anno deve essere un anno tra 2000 e 2100, es. ?anno=2026');
-  }
-  return Number(valore);
-}
-
 function leggiTesto(valore) {
   const testo = typeof valore === 'string' ? valore.trim() : '';
   // PostgreSQL non accetta il carattere NUL in una colonna text: si rifiuta qui, non con un 500
@@ -67,6 +76,16 @@ function leggiTesto(valore) {
     throw datiNonValidi(`testo è obbligatorio, da 1 a ${MAX_TESTO} caratteri`);
   }
   return testo;
+}
+
+// Facoltativo. Se c'è deve essere un numero finito >= minimo (e <= massimo, se indicato).
+function leggiNumeroOpzionale(valore, nome, minimo, massimo) {
+  if (valore === undefined || valore === null) return null;
+  if (typeof valore !== 'number' || !Number.isFinite(valore) || valore < minimo || (massimo !== null && valore > massimo)) {
+    const limite = massimo === null ? `>= ${minimo}` : `tra ${minimo} e ${massimo}`;
+    throw datiNonValidi(`${nome} deve essere un numero ${limite}`);
+  }
+  return valore;
 }
 
 // Facoltativo. Se c'è deve essere un intero positivo; che esista lo controlla il servizio.
