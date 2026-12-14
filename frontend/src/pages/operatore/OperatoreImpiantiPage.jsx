@@ -66,7 +66,7 @@ export default function OperatoreImpiantiPage() {
     let attivo = true
 
     impiantiService.elenco()
-      .then(({ dati }) => {
+      .then((dati) => {
         if (!attivo) return
         setImpianti(dati)
         setSelectedImpiantoId((corrente) => (
