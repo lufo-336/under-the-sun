@@ -6,8 +6,8 @@ Ci sono due strade, con lo stesso script di avvio:
 
 | Strada | Cosa serve | Quando usarla |
 |---|---|---|
-| **A. Codespace** (nel browser) | solo un account GitHub | non vuoi installare niente, o il tuo PC non regge Docker |
-| **B. Sul tuo PC** | Docker Desktop | lo usi spesso, o vuoi lavorare senza connessione |
+| **A. Sul tuo PC** (consigliata) | Docker Desktop | sempre, se il PC regge Docker |
+| **B. Codespace** (nel browser) | solo un account GitHub | solo se non puoi installare Docker: a volte resta bloccato all'avvio (vedi sotto) |
 
 Alla fine, in tutti e due i casi, il portale si apre con questi account (password `prova1234`):
 
@@ -26,23 +26,7 @@ C'è un account per ogni socio: `socio<id>@example.com` (es. `socio42@example.co
 
 Lo script ricorda la scelta: se esiste `data/output/` con i CSV, usa quelli.
 
-## A. Codespace (nel browser)
-
-1. Sulla pagina del repo: **Code → Codespaces → Create codespace on main**.
-2. Si apre VS Code nel browser. La prima volta servono alcuni minuti: in basso, nel terminale, si vede lo script che costruisce e avvia tutto (*View creation log* se il terminale non c'è).
-3. Quando compare `Portale pronto`, il portale si apre in una nuova scheda. Se non si apre: scheda **PORTS** in basso → riga *Portale UnderTheSun* (porta 8080) → icona del mappamondo.
-
-Per il **dataset completo**: trascina lo zip dal tuo computer nell'elenco dei file a sinistra, poi nel terminale (menu ☰ → *Terminal → New Terminal*):
-
-```bash
-bash avvia-demo.sh --zip underthesun-dataset-completo-v1_2026-11-27.zip
-```
-
-**Quando hai finito, ferma il Codespace**: menu ☰ → *Codespaces → Stop current codespace* (oppure da <https://github.com/codespaces>). Un Codespace fermo non consuma ore. Gli account GitHub personali hanno ogni mese circa 60 ore gratuite su questa macchina (2 core). Il Codespace si spegne comunque da solo dopo 30 minuti senza attività, e i dati restano: alla riapertura lo script riparte da solo.
-
-Il link del portale è privato: lo vede solo chi ha creato il Codespace.
-
-## B. Sul tuo PC (Docker Desktop)
+## A. Sul tuo PC (Docker Desktop)
 
 Una volta sola:
 
@@ -63,6 +47,24 @@ Il portale è su <http://localhost:8080>. La prima volta lo script costruisce le
 
 (`-ExecutionPolicy Bypass` serve perché Windows di norma non lancia script scaricati da internet; vale solo per questo comando.)
 
+## B. Codespace (nel browser)
+
+> **Attenzione**: il 14 dic 2026 tre Codespace di fila sono rimasti fermi su «Provisioning» (la macchina di GitHub non parte, il portale non c'entra). Se dopo 5 minuti l'editor non si apre, cancella il Codespace da <https://github.com/codespaces> e usa la strada A.
+
+1. Sulla pagina del repo: **Code → Codespaces → Create codespace on main**.
+2. Si apre VS Code nel browser. La prima volta servono alcuni minuti: in basso, nel terminale, si vede lo script che costruisce e avvia tutto (*View creation log* se il terminale non c'è).
+3. Quando compare `Portale pronto`, il portale si apre in una nuova scheda. Se non si apre: scheda **PORTS** in basso → riga *Portale UnderTheSun* (porta 8080) → icona del mappamondo.
+
+Per il **dataset completo**: trascina lo zip dal tuo computer nell'elenco dei file a sinistra, poi nel terminale (menu ☰ → *Terminal → New Terminal*):
+
+```bash
+bash avvia-demo.sh --zip underthesun-dataset-completo-v1_2026-11-27.zip
+```
+
+**Quando hai finito, ferma il Codespace**: menu ☰ → *Codespaces → Stop current codespace* (oppure da <https://github.com/codespaces>). Un Codespace fermo non consuma ore. Gli account GitHub personali hanno ogni mese circa 60 ore gratuite su questa macchina (2 core). Il Codespace si spegne comunque da solo dopo 30 minuti senza attività, e i dati restano: alla riapertura lo script riparte da solo.
+
+Il link del portale è privato: lo vede solo chi ha creato il Codespace.
+
 ## Cosa fa lo script
 
 1. Controlla che Docker ci sia e sia avviato (aspetta fino a 2 minuti).
@@ -79,7 +81,7 @@ Si può rilanciare quando si vuole. Le classificazioni delle segnalazioni usano 
 
 | Messaggio | Cosa fare |
 |---|---|
-| `Docker non trovato` | Installa Docker Desktop, oppure usa il Codespace |
+| `Docker non trovato` | Installa Docker Desktop (strada A) |
 | `Docker è installato ma non risponde` | Apri Docker Desktop, aspetta l'icona verde, rilancia |
 | `port is already allocated` | Un altro programma usa la porta 8080 (o 3000, 5433): cambia `FRONTEND_PORT` (o `BACKEND_PORT`, `DB_PORT`) nel file `.env` e rilancia |
 | Il caricamento si ferma con un errore sui CSV | Lo zip è stato aperto e risalvato con Excel: riscaricalo dal Drive e rilancia con `--zip` |

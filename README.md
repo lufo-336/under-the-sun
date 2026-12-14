@@ -12,29 +12,23 @@ Portale della Comunità Energetica Rinnovabile (CER) di **Buby Green** — proge
 
 ## Provare il portale
 
-Per vedere il portale girare con i dati del progetto, senza conoscere Docker né Node. Due strade:
+Per vedere il portale girare con i dati del progetto, senza conoscere Docker né Node.
 
-**Nel browser, niente da installare (Codespace)**
-
-1. In questa pagina: **Code → Codespaces → Create codespace on main**.
-2. Aspetta qualche minuto: nel terminale in basso lo script costruisce e avvia tutto.
-3. Quando compare `Portale pronto` il portale si apre in una nuova scheda (se no: scheda **PORTS** → porta 8080 → icona del mappamondo).
-4. Alla fine: menu ☰ → *Codespaces → Stop current codespace*, così non consuma ore gratuite.
-
-**Sul tuo PC (serve [Docker Desktop](https://www.docker.com/products/docker-desktop/) avviato)**
-
-Scarica il repo (`git clone` o **Code → Download ZIP**) e, dalla sua cartella:
+1. Installa e apri **[Docker Desktop](https://www.docker.com/products/docker-desktop/)** (su Windows accetta WSL 2 e riavvia); aspetta che sia avviato.
+2. Scarica il repo: `git clone https://github.com/lufo-336/under-the-sun.git` oppure **Code → Download ZIP** e scompattalo.
+3. Dalla cartella del repo:
 
 ```bash
 bash avvia-demo.sh                                         # macOS, Linux, Git Bash
 powershell -ExecutionPolicy Bypass -File .\avvia-demo.ps1  # Windows
 ```
 
-Poi apri <http://localhost:8080>. Per spegnere: `bash avvia-demo.sh --ferma` (Windows: `… avvia-demo.ps1 -Ferma`).
+4. Apri <http://localhost:8080>. La prima volta servono alcuni minuti, le volte dopo pochi secondi.
+5. Per spegnere: `bash avvia-demo.sh --ferma` (Windows: `… avvia-demo.ps1 -Ferma`).
 
 **Account di prova** (password `prova1234`): `admin@example.com`, `operatore@example.com`, `socio1@example.com`.
 
-Di partenza si carica il campione di giugno 2026; il dataset completo (zip sul Drive), Codespace in dettaglio, opzioni dello script e problemi comuni: **[docs/provare-il-portale.md](docs/provare-il-portale.md)**.
+Di partenza si carica il campione di giugno 2026. Dataset completo (zip sul Drive), opzioni dello script, problemi comuni e la strada senza installare niente (Codespace, a volte si blocca): **[docs/provare-il-portale.md](docs/provare-il-portale.md)**.
 
 ## Team
 
@@ -65,7 +59,7 @@ compose.yaml servizi Docker
 - [Architettura e modello dati](docs/architettura.md)
 - [Contratto API](docs/api.md)
 - [Brief per il team dati](docs/team-dati.md) ← **data analyst: partite da qui**
-- [Provare il portale](docs/provare-il-portale.md): Codespace o Docker Desktop, un comando
+- [Provare il portale](docs/provare-il-portale.md): Docker Desktop e un comando (o Codespace)
 - [Guida rapida a Git](docs/git.md) ← **mai usato Git? leggi qui**
 - [Mappa interattiva dell'architettura](https://lufo-336.github.io/under-the-sun/) ([guida](docs/mappa/README.md)): schema cliccabile e animato online, con lo stato di ogni pezzo e lo storico di quello che è stato fatto (in locale: `docs/mappa/out/index.html`)
 
