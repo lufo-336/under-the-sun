@@ -13,9 +13,9 @@ viste: "Le 8 viste per ruolo (Tailwind 4 + Recharts 3)" {
   grid-columns: 4
   grid-gap: 16
   login: "Pubblica\n/login · login JWT" {class: fatto}
-  socio: "Socio (3)\n/socio/dashboard (PR #31)\n/socio/segnalazioni (PR #31)\n/socio/simulatore (PR #45)" {class: revisione}
-  op: "Operatore (2)\n/operatore/impianti (PR #30)\nimpianti/segnalazioni (PR #45)" {class: revisione}
-  admin: "Admin (2)\n/admin/kpi (PR #45)\n/admin/assemblee (PR #31)" {class: revisione}
+  socio: "Socio (3)\n/socio/dashboard (PR #31)\n/socio/segnalazioni (PR #31)\n/socio/simulatore (PR #45)" {class: fatto}
+  op: "Operatore (2)\n/operatore/impianti (PR #30)\nimpianti/segnalazioni (PR #45)" {class: fatto}
+  admin: "Admin (2)\n/admin/kpi (PR #45)\n/admin/assemblee (PR #31)" {class: fatto}
 }
 
 sorgenti: "Sorgenti dati" {
@@ -23,7 +23,7 @@ sorgenti: "Sorgenti dati" {
   direction: right
 
   mock: "mocks/mockData.js\ndati finti (su main, PR #23)" {class: fatto}
-  client: "apiClient.js · authService.js · proxy /api\nsu main (#23, #30, #31) · nginx (#46)\nSprint 2 in revisione (#45)" {class: fatto}
+  client: "apiClient.js · authService.js · proxy /api\nsu main (#23, #30, #31, #45) · nginx (#46)" {class: fatto}
 }
 
 api: "Backend /api (PR #9 su main)\nClicca per aprire Backend →" {
@@ -33,5 +33,5 @@ api: "Backend /api (PR #9 su main)\nClicca per aprire Backend →" {
 
 main -> protezione -> viste: {class: f-fatto}
 viste -> sorgenti.mock: "wireframe" {class: f-fatto}
-viste -> sorgenti.client: "login, socio (#31), impianti (#30) · Sprint 2 (#45)" {class: f-revisione}
+viste -> sorgenti.client: "login, socio (#31), impianti (#30) · Sprint 2 (#45)" {class: f-fatto}
 sorgenti.client -> api: "fetch + Authorization: Bearer <JWT>" {class: f-fatto}
