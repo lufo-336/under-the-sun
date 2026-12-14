@@ -13,7 +13,7 @@ const GIORNO_MS = 24 * 60 * 60 * 1000;
 
 // "2026-03-01" → Date alla mezzanotte UTC; null se il formato o la data non esistono
 // (es. 2026-02-30, che Date.UTC sposterebbe in silenzio al 2 marzo).
-function leggiData(valore) {
+export function leggiData(valore) {
   if (typeof valore !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(valore)) return null;
   const [anno, mese, giorno] = valore.split('-').map(Number);
   const data = new Date(Date.UTC(anno, mese - 1, giorno));
@@ -48,7 +48,7 @@ export function leggiParametriConsumi(query) {
 }
 
 // Unità di date_trunc per ogni granularità (date_trunc vuole il nome inglese).
-const UNITA = { ora: 'hour', giorno: 'day', mese: 'month' };
+export const UNITA = { ora: 'hour', giorno: 'day', mese: 'month' };
 
 // - Ore, giorni e mesi sono in UTC (date_trunc con fuso 'UTC'), come tutto il contratto.
 // - Contano solo le ore da socio.data_adesione in poi, come nel riepilogo: prima il socio
