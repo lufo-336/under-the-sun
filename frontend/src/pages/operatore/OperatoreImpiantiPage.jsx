@@ -12,14 +12,9 @@ import {
 import { CheckCircle2, MapPin, Sun, TriangleAlert } from 'lucide-react'
 import Panel from '../../components/Panel'
 import StatusBadge from '../../components/StatusBadge'
-import { anomalie as anomalieDemo, impiantoProductionSeries } from '../../mocks/mockData'
 import impiantiService from '../../services/impiantiService'
 import anomalieService from '../../services/anomalieService'
 import { formatDateTime, formatShortDate } from '../../utils/formatters'
-
-const badgeDatiEsempio = (
-  <span className="rounded-full bg-muted px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-muted-foreground">Dati di esempio</span>
-)
 
 const messaggioErrore = (errore, fallback = 'Impossibile caricare i dati.') => {
   if (errore?.status === 403) return 'Non hai i permessi per vedere questi dati.'
@@ -58,7 +53,6 @@ export default function OperatoreImpiantiPage() {
   const [produzione, setProduzione] = useState([])
   const [caricamento, setCaricamento] = useState(true)
   const [errore, setErrore] = useState('')
-  const [datiDemo, setDatiDemo] = useState(false)
   const [tentativo, setTentativo] = useState(0)
   const [tentativoDettaglio, setTentativoDettaglio] = useState(0)
   const [produzioneCaricamento, setProduzioneCaricamento] = useState(true)
@@ -67,16 +61,14 @@ export default function OperatoreImpiantiPage() {
   const [anomalieErrore, setAnomalieErrore] = useState('')
   const [anomaliaInChiusura, setAnomaliaInChiusura] = useState(null)
   const [erroreChiusura, setErroreChiusura] = useState('')
-  const [demoChiuse, setDemoChiuse] = useState([])
 
   useEffect(() => {
     let attivo = true
 
     impiantiService.elenco()
-      .then(({ dati, demo }) => {
+      .then(({ dati }) => {
         if (!attivo) return
         setImpianti(dati)
-        setDatiDemo(demo)
         setSelectedImpiantoId((corrente) => (
           dati.some((impianto) => Number(impianto.id) === Number(corrente))
             ? corrente
@@ -96,7 +88,7 @@ export default function OperatoreImpiantiPage() {
   }, [tentativo])
 
   useEffect(() => {
-    if (!selectedImpiantoId || datiDemo) return
+    if (!selectedImpiantoId) return
 
     const impiantoId = Number(selectedImpiantoId)
     let attivo = true
@@ -130,7 +122,7 @@ export default function OperatoreImpiantiPage() {
     return () => {
       attivo = false
     }
-  }, [selectedImpiantoId, selectedYear, datiDemo, tentativo, tentativoDettaglio])
+  }, [selectedImpiantoId, selectedYear, tentativoDettaglio])
 
   const ricaricaImpianti = () => {
     setCaricamento(true)
@@ -154,10 +146,8 @@ export default function OperatoreImpiantiPage() {
     setProduzioneErrore('')
     setAnomalieErrore('')
     setErroreChiusura('')
-    if (!datiDemo) {
-      setProduzioneCaricamento(true)
-      setAnomalieCaricamento(true)
-    }
+    setProduzioneCaricamento(true)
+    setAnomalieCaricamento(true)
   }
 
   const cambiaAnno = (nuovoAnno) => {
@@ -169,20 +159,10 @@ export default function OperatoreImpiantiPage() {
   }
 
   const selectedImpianto = impianti.find((impianto) => Number(impianto.id) === Number(selectedImpiantoId)) ?? impianti[0]
-
-  const produzioneMostrata = datiDemo
-    ? impiantoProductionSeries[Number(selectedImpiantoId)] ?? []
-    : produzione
-
-  const anomalieMostrate = useMemo(
-    () => (datiDemo
-      ? anomalieDemo.map((item) => (demoChiuse.includes(item.id) ? { ...item, stato: 'chiusa' } : item))
-      : anomalieState),
-    [datiDemo, demoChiuse, anomalieState]
-  )
-
-  const produzioneCaricamentoVisibile = !datiDemo && produzioneCaricamento
-  const anomalieCaricamentoVisibile = !datiDemo && anomalieCaricamento
+  const produzioneMostrata = produzione
+  const anomalieMostrate = anomalieState
+  const produzioneCaricamentoVisibile = produzioneCaricamento
+  const anomalieCaricamentoVisibile = anomalieCaricamento
 
   const impiantoAnomalie = useMemo(
     () => anomalieMostrate
@@ -195,11 +175,6 @@ export default function OperatoreImpiantiPage() {
   )
 
   const handleCloseAnomalia = async (anomalia) => {
-    if (datiDemo) {
-      setDemoChiuse((prev) => (prev.includes(anomalia.id) ? prev : [...prev, anomalia.id]))
-      return
-    }
-
     setAnomaliaInChiusura(anomalia.id)
     setErroreChiusura('')
     try {
@@ -244,12 +219,6 @@ export default function OperatoreImpiantiPage() {
 
   return (
     <div className="space-y-6">
-      {datiDemo && (
-        <p role="status" className="rounded-xl bg-accent-soft px-3 py-2 text-sm font-semibold text-accent-strong">
-          Elenco impianti di esempio: il backend non ha risposto.
-        </p>
-      )}
-
       {impianti.length === 0 && (
         <p className="rounded-2xl border border-border bg-card p-6 text-sm text-muted-foreground shadow-soft">
           Nessun impianto disponibile.
@@ -283,9 +252,7 @@ export default function OperatoreImpiantiPage() {
 
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {impianti.map((impianto) => {
-          const openCount = datiDemo
-            ? anomalieMostrate.filter((item) => Number(item.impianto_id) === Number(impianto.id) && item.stato === 'aperta').length
-            : Number(impianto.anomalie_aperte ?? 0)
+          const openCount = Number(impianto.anomalie_aperte ?? 0)
           const state = health(openCount)
           return (
             <button
@@ -310,7 +277,7 @@ export default function OperatoreImpiantiPage() {
 
       {selectedImpianto && (
         <div className="grid gap-6 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
-          <Panel eyebrow="Produzione" title={selectedImpianto.nome} action={datiDemo ? badgeDatiEsempio : null}>
+          <Panel eyebrow="Produzione" title={selectedImpianto.nome}>
             {produzioneCaricamentoVisibile && (
               <p role="status" className="text-sm text-muted-foreground">Caricamento produzione…</p>
             )}
@@ -353,7 +320,7 @@ export default function OperatoreImpiantiPage() {
             )}
           </Panel>
 
-          <Panel eyebrow="Anomalie" title="Segnalazioni impianto" action={datiDemo ? badgeDatiEsempio : null}>
+          <Panel eyebrow="Anomalie" title="Segnalazioni impianto">
             {anomalieCaricamentoVisibile && (
               <p role="status" className="text-sm text-muted-foreground">Caricamento anomalie…</p>
             )}
