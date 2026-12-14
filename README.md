@@ -10,6 +10,32 @@ Portale della Comunità Energetica Rinnovabile (CER) di **Buby Green** — proge
 - **Operatori**: monitorano gli impianti (produzione vs previsione, anomalie) e gestiscono le segnalazioni, classificate automaticamente.
 - **Admin**: KPI della comunità, soci, verbali delle assemblee con sintesi.
 
+## Provare il portale
+
+Per vedere il portale girare con i dati del progetto, senza conoscere Docker né Node. Due strade:
+
+**Nel browser, niente da installare (Codespace)**
+
+1. In questa pagina: **Code → Codespaces → Create codespace on main**.
+2. Aspetta qualche minuto: nel terminale in basso lo script costruisce e avvia tutto.
+3. Quando compare `Portale pronto` il portale si apre in una nuova scheda (se no: scheda **PORTS** → porta 8080 → icona del mappamondo).
+4. Alla fine: menu ☰ → *Codespaces → Stop current codespace*, così non consuma ore gratuite.
+
+**Sul tuo PC (serve [Docker Desktop](https://www.docker.com/products/docker-desktop/) avviato)**
+
+Scarica il repo (`git clone` o **Code → Download ZIP**) e, dalla sua cartella:
+
+```bash
+bash avvia-demo.sh                                         # macOS, Linux, Git Bash
+powershell -ExecutionPolicy Bypass -File .\avvia-demo.ps1  # Windows
+```
+
+Poi apri <http://localhost:8080>. Per spegnere: `bash avvia-demo.sh --ferma` (Windows: `… avvia-demo.ps1 -Ferma`).
+
+**Account di prova** (password `prova1234`): `admin@example.com`, `operatore@example.com`, `socio1@example.com`.
+
+Di partenza si carica il campione di giugno 2026; il dataset completo (zip sul Drive), Codespace in dettaglio, opzioni dello script e problemi comuni: **[docs/provare-il-portale.md](docs/provare-il-portale.md)**.
+
 ## Team
 
 | Persona | Ruolo |
@@ -59,15 +85,6 @@ React · Node + Express · PostgreSQL · Python (pandas, scikit-learn) · LLM vi
 Ogni SAL segue la stessa scaletta: come siamo organizzati, chi ha fatto cosa, cosa si farà poi, scelte operate sull'architettura.
 
 Dettagli, ruoli e chi fa cosa: [docs/piano-di-progetto.md](docs/piano-di-progetto.md) ([PDF](docs/piano-di-progetto.pdf)).
-
-## Provare il portale (un comando)
-
-Per vedere il portale girare con i dati del progetto, anche senza conoscere Docker: **[docs/provare-il-portale.md](docs/provare-il-portale.md)**. Nel browser con un Codespace (**Code → Codespaces → Create codespace on main**, niente da installare) oppure sul proprio PC con Docker Desktop:
-
-```bash
-bash avvia-demo.sh                                       # macOS, Linux, Git Bash
-powershell -ExecutionPolicy Bypass -File .\avvia-demo.ps1  # Windows
-```
 
 ## Avvio (database, backend e frontend)
 
