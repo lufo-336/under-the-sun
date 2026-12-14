@@ -89,7 +89,7 @@ export default function LoginPage() {
           <h1 className="mt-8 text-2xl font-extrabold tracking-tight text-foreground">Bentornato nella tua comunità</h1>
           <p className="mt-1 text-sm text-muted-foreground">Energia pulita, condivisa sotto lo stesso sole.</p>
 
-          <form className="mt-6 space-y-4" onSubmit={handleSubmit}>
+          <form className="mt-6 space-y-4" onSubmit={handleSubmit} aria-busy={loading}>
             <label className="grid gap-1.5 text-sm font-medium text-foreground">
               Email
               <input
@@ -113,7 +113,7 @@ export default function LoginPage() {
               />
             </label>
             {error && <p role="alert" className="rounded-xl bg-destructive-soft px-3 py-2 text-sm font-semibold text-destructive-foreground">{error}</p>}
-            <button type="submit" disabled={loading} className="h-11 w-full rounded-xl bg-gradient-primary font-semibold text-primary-foreground shadow-glow transition hover:brightness-105 disabled:cursor-not-allowed disabled:opacity-60">
+            <button type="submit" disabled={loading} className="h-11 w-full rounded-xl bg-gradient-primary font-semibold text-primary-foreground shadow-glow transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60">
               {loading ? 'Accesso…' : 'Accedi'}
             </button>
           </form>
@@ -128,7 +128,7 @@ export default function LoginPage() {
                 type="button"
                 disabled={loading}
                 onClick={() => handleQuickAccess(key)}
-                className="flex flex-col items-center gap-1.5 rounded-xl border border-border bg-background py-3 text-xs font-semibold text-foreground transition hover:border-primary hover:bg-secondary disabled:opacity-60"
+                className="flex flex-col items-center gap-1.5 rounded-xl border border-border bg-background py-3 text-xs font-semibold text-foreground transition hover:border-primary hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-60"
               >
                 <Icon className="h-5 w-5 text-primary" aria-hidden="true" /> {label}
               </button>

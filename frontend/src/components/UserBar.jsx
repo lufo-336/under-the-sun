@@ -36,7 +36,8 @@ export default function UserBar({ role }) {
           <button
             type="button"
             onClick={handleLogout}
-            className="flex shrink-0 items-center gap-1.5 rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground transition hover:brightness-105"
+            aria-label="Esci dall'area riservata"
+            className="flex shrink-0 items-center gap-1.5 rounded-full bg-primary px-3 py-1 text-xs font-semibold text-primary-foreground transition hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-ink"
           >
             <LogOut className="h-3.5 w-3.5" aria-hidden="true" /> Esci
           </button>

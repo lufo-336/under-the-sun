@@ -10,7 +10,7 @@ export default function SidebarNav({ items = [], role, variant = 'sidebar', clas
         <NavLink
           key={item.to}
           to={item.to}
-          className={({ isActive }) => `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition ${variant === 'mobile' ? 'flex-1 flex-col gap-0.5 py-2 text-[11px]' : ''} ${isActive ? 'bg-sidebar-accent font-semibold text-sidebar-accent-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground'}`}
+          className={({ isActive }) => `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${variant === 'mobile' ? 'flex-1 flex-col gap-0.5 py-2 text-[11px]' : ''} ${isActive ? 'bg-sidebar-accent font-semibold text-sidebar-accent-foreground' : 'text-muted-foreground hover:bg-muted hover:text-foreground'}`}
           end
         >
           <item.icon className={variant === 'mobile' ? 'h-5 w-5' : 'h-4 w-4 shrink-0'} aria-hidden="true" />
