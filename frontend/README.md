@@ -1,11 +1,34 @@
 # Guida per avviare il frontend
 
-## Installazione
+## Prerequisiti
 
-1. Esegui `npm install` per installare le dipendenze.
-2. Esegui `npm run dev` per avviare il server di sviluppo.
-3. Esegui `npm run build` per costruire il progetto per la produzione.
+- Node.js 20 o superiore
+- npm
+- Backend disponibile su `http://localhost:3000` oppure stack Docker già avviato
+
+## Installazione e sviluppo
+
+Dalla cartella `frontend`:
+
+```powershell
+npm install
+npm run dev
+```
+
+Vite avvia il frontend in modalità sviluppo. Per usare il backend in locale, avviare prima il progetto backend oppure usare la configurazione Docker del repository.
+
+## Verifica e produzione
+
+```powershell
+npm run lint
+npm run build
+npm run preview
+```
+
+- `npm run lint`: esegue il controllo statico del codice.
+- `npm run build`: crea la versione di produzione nella cartella `dist`.
+- `npm run preview`: avvia localmente l'anteprima della build generata.
 
 ## Note
 
-Questa guida fornisce le istruzioni essenziali per avviare il frontend del progetto UnderTheSun.
+Questa guida copre solo il frontend. Configurazione Docker, variabili d'ambiente, database e API sono documentati nei README principali del repository.
