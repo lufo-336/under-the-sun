@@ -1,5 +1,5 @@
 import { Navigate, Route, Routes, BrowserRouter } from 'react-router-dom'
-import { AlertTriangle, BarChart3, Calculator, FileText, Gauge, LayoutDashboard, MessageSquare } from 'lucide-react'
+import { AlertTriangle, BarChart3, Calculator, FileText, Gauge, LayoutDashboard, MessageSquare, Receipt } from 'lucide-react'
 import AppLayout from './components/AppLayout'
 import ProtectedRoute from './components/ProtectedRoute'
 import { AuthProvider } from './context/AuthContext.jsx'
@@ -8,6 +8,7 @@ import AdminKpiPage from './pages/admin/AdminKpiPage'
 import LoginPage from './pages/auth/LoginPage'
 import OperatoreImpiantiPage from './pages/operatore/OperatoreImpiantiPage'
 import OperatoreSegnalazioniPage from './pages/operatore/OperatoreSegnalazioniPage'
+import SocioBollettePage from './pages/socio/SocioBollettePage'
 import SocioDashboardPage from './pages/socio/SocioDashboardPage'
 import SocioSegnalazioniPage from './pages/socio/SocioSegnalazioniPage'
 import SocioSimulatorePage from './pages/socio/SocioSimulatorePage'
@@ -15,6 +16,7 @@ import SocioSimulatorePage from './pages/socio/SocioSimulatorePage'
 const navItemsByRole = {
   socio: [
     { to: '/socio/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { to: '/socio/bollette', label: 'Bollette', icon: Receipt },
     { to: '/socio/simulatore', label: 'Simulatore', icon: Calculator },
     { to: '/socio/segnalazioni', label: 'Segnalazioni', icon: MessageSquare }
   ],
@@ -30,6 +32,7 @@ const navItemsByRole = {
 
 const protectedRoutes = [
   { path: '/socio/dashboard', role: 'socio', element: <SocioDashboardPage /> },
+  { path: '/socio/bollette', role: 'socio', element: <SocioBollettePage /> },
   { path: '/socio/simulatore', role: 'socio', element: <SocioSimulatorePage /> },
   { path: '/socio/segnalazioni', role: 'socio', element: <SocioSegnalazioniPage /> },
   { path: '/operatore/impianti', role: 'operatore', element: <OperatoreImpiantiPage /> },
