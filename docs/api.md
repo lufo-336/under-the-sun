@@ -48,6 +48,7 @@
 | GET | `/api/me/riepilogo?anno=2026` | totali e dettaglio mensile |
 | GET | `/api/me/consumi?da=&a=&granularita=` | serie dei consumi, reali + previsti |
 | POST | `/api/me/simulazione` | simulatore di risparmio (calcolo al volo, non salva) |
+| GET | `/api/me/bollette?anno=2026` | storico delle mie bollette, mese per mese (US-16) |
 | GET | `/api/me/segnalazioni` | le mie segnalazioni |
 | POST | `/api/me/segnalazioni` | nuova segnalazione, classificata dall'LLM |
 
@@ -93,6 +94,25 @@
 }
 ```
 > Input e formula del simulatore **da definire con il team dati** (vedi team-dati.md, "Calcolo CER").
+
+```jsonc
+// GET /api/me/bollette?anno=2026 → 200
+{
+  "anno": 2026,
+  "anni_disponibili": [2024, 2025, 2026],
+  "kwh": 1312.4,
+  "importo_eur": 460.65,
+  "bollette": [
+    { "mese": "2026-01", "kwh": 149.3, "importo_eur": 52.40 },
+    { "mese": "2026-02", "kwh": 128.8, "importo_eur": 45.21 }
+  ]
+}
+```
+> - Viene dalla tabella `bolletta`: è la **fotografia dei documenti emessi**, quindi `kwh` e `importo_eur` non si ricalcolano dai consumi né dai prezzi attuali.
+> - `anno` è facoltativo (default 2026, l'anno della demo) e segue le regole del riepilogo: tra 2000 e 2100, altrimenti 400. Mesi in UTC, dal più vecchio al più recente; `mese` è nel formato `AAAA-MM`.
+> - `anni_disponibili` elenca, in ordine crescente, gli anni in cui il socio ha almeno una bolletta: serve al selettore dell'anno nella pagina. È vuoto se il socio non ha bollette.
+> - Compaiono **tutte** le bollette del socio, anche quelle dei mesi prima della `data_adesione`: sono bollette del suo fornitore, non della comunità. Nel dataset completo ogni socio ha 24 mesi (nov 2024 – ott 2026).
+> - `kwh` e `importo_eur` in cima sono i totali dell'anno, calcolati sui valori non arrotondati: `kwh` a 1 decimale, `importo_eur` a 2. Un anno senza bollette dà `bollette: []` e totali a 0.
 
 ```jsonc
 // POST /api/me/segnalazioni
