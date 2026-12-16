@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { autentica, richiediRuolo } from '../auth.js';
 import { datiNonValidi } from '../errori.js';
 import { leggiAnno } from '../parametri.js';
+import { bolletteSocio } from '../servizi/bollette.js';
 import { consumiSocio, leggiParametriConsumi } from '../servizi/consumi.js';
 import { riepilogoSocio } from '../servizi/riepilogo.js';
 import { creaSegnalazione, elencoSegnalazioni } from '../servizi/segnalazioni.js';
@@ -19,6 +20,12 @@ export function rotteMe({ db, config, llm }) {
   router.get('/riepilogo', async (req, res) => {
     const anno = leggiAnno(req.query.anno);
     res.json(await riepilogoSocio(db, req.utente.socio_id, anno));
+  });
+
+  // GET /api/me/bollette?anno=2026: storico delle bollette (US-16), dal mese più vecchio
+  router.get('/bollette', async (req, res) => {
+    const anno = leggiAnno(req.query.anno);
+    res.json(await bolletteSocio(db, req.utente.socio_id, anno));
   });
 
   // GET /api/me/consumi?da=2026-03-01&a=2026-03-02&granularita=ora (a esclusa)
