@@ -1,10 +1,11 @@
 import { Navigate, Route, Routes, BrowserRouter } from 'react-router-dom'
-import { AlertTriangle, BarChart3, Calculator, FileText, Gauge, LayoutDashboard, MessageSquare } from 'lucide-react'
+import { AlertTriangle, BarChart3, Calculator, FileText, Gauge, LayoutDashboard, MessageSquare, Users } from 'lucide-react'
 import AppLayout from './components/AppLayout'
 import ProtectedRoute from './components/ProtectedRoute'
 import { AuthProvider } from './context/AuthContext.jsx'
 import AdminAssembleePage from './pages/admin/AdminAssembleePage'
 import AdminKpiPage from './pages/admin/AdminKpiPage'
+import AdminSociPage from './pages/admin/AdminSociPage'
 import LoginPage from './pages/auth/LoginPage'
 import OperatoreImpiantiPage from './pages/operatore/OperatoreImpiantiPage'
 import OperatoreSegnalazioniPage from './pages/operatore/OperatoreSegnalazioniPage'
@@ -24,6 +25,7 @@ const navItemsByRole = {
   ],
   admin: [
     { to: '/admin/kpi', label: 'KPI', icon: BarChart3 },
+    { to: '/admin/soci', label: 'Soci', icon: Users },
     { to: '/admin/assemblee', label: 'Assemblee', icon: FileText }
   ]
 }
@@ -35,6 +37,7 @@ const protectedRoutes = [
   { path: '/operatore/impianti', role: 'operatore', element: <OperatoreImpiantiPage /> },
   { path: '/operatore/segnalazioni', role: 'operatore', element: <OperatoreSegnalazioniPage /> },
   { path: '/admin/kpi', role: 'admin', element: <AdminKpiPage /> },
+  { path: '/admin/soci', role: 'admin', element: <AdminSociPage /> },
   { path: '/admin/assemblee', role: 'admin', element: <AdminAssembleePage /> }
 ]
 
