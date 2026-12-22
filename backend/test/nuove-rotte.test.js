@@ -104,6 +104,19 @@ test('segnalazioni: coda 200 vuota, pagina 0 → 400, correzione vuota → 400',
   );
 });
 
+test('soci: tipo del contratto 200, tipo sconosciuto, vuoto o ripetuto 400', async () => {
+  const a = app();
+  for (const tipo of ['famiglia', 'impresa', 'ente']) {
+    const res = await request(a).get(`/api/soci?tipo=${tipo}`).set('Authorization', ADMIN);
+    assert.equal(res.status, 200, tipo);
+  }
+  for (const query of ['tipo=azienda', 'tipo=', 'tipo=ente&tipo=impresa']) {
+    const res = await request(a).get(`/api/soci?${query}`).set('Authorization', ADMIN);
+    assert.equal(res.status, 400, query);
+    assert.equal(res.body.errore.codice, 'DATI_NON_VALIDI');
+  }
+});
+
 test('soci/:id/riepilogo: id non valido 400, inesistente 404', async () => {
   assert.equal(
     (await request(app()).get('/api/soci/abc/riepilogo').set('Authorization', ADMIN)).status,

@@ -29,6 +29,16 @@ test('elenco paginato: ordine per id, totale indipendente dalla pagina', async (
   assert.deepEqual(seconda.dati.map((s) => s.id), [3]);
 });
 
+test('filtro per tipo: solo quel tipo, e il totale conta solo i filtrati', async () => {
+  const imprese = await elencoSoci(db, { offset: 0, perPagina: 50, tipo: 'impresa' });
+  assert.deepEqual(imprese.dati.map((s) => s.nome), ['Forno Gianni']);
+  assert.equal(imprese.totale, 1);
+
+  // Oltre l'ultima pagina: nessuna riga, ma il totale resta quello del filtro.
+  const oltre = await elencoSoci(db, { offset: 50, perPagina: 50, tipo: 'impresa' });
+  assert.deepEqual(oltre, { dati: [], totale: 1 });
+});
+
 test('esisteSocio: 1 sì, 99 no', async () => {
   assert.equal(await esisteSocio(db, 1), true);
   assert.equal(await esisteSocio(db, 99), false);
