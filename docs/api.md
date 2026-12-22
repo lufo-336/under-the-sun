@@ -172,7 +172,7 @@
 |---|---|---|---|
 | GET | `/api/comunita/kpi?anno=` | operatore, admin | KPI aggregati |
 | GET | `/api/comunita/energia?da=&a=&granularita=` | operatore, admin | immessa, prelevata, condivisa |
-| GET | `/api/soci?pagina=` | admin | elenco soci |
+| GET | `/api/soci?tipo=&pagina=` | admin | elenco soci, con filtro per tipo |
 | GET | `/api/soci/:id/riepilogo?anno=` | admin | stessa forma di `/api/me/riepilogo` |
 
 ```jsonc
@@ -192,6 +192,18 @@
   { "ts": "2026-06-01T10:00:00Z", "kwh_immessi": 610.2, "kwh_prelevati": 380.5, "kwh_condivisi": 380.5 }
 ]
 ```
+
+```jsonc
+// GET /api/soci?tipo=impresa&pagina=1 → 200
+{
+  "dati": [
+    { "id": 12, "nome": "Forno Gianni", "tipo": "impresa", "comune": "Pinerolo", "data_adesione": "2024-03-15" }
+  ],
+  "totale": 38
+}
+```
+> Ordinato per `id`. `tipo` è facoltativo: `famiglia`, `impresa` o `ente`, altrimenti 400; senza, tutti i soci. `totale` conta i soci che rispettano il filtro, non solo quelli della pagina.
+> Il dettaglio di un socio è `/api/soci/:id/riepilogo`: id non valido → 400, socio inesistente → 404.
 
 ### Assemblee (admin)
 
